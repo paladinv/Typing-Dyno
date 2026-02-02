@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0f3460"/>
+<meta name="description" content="Typing Dyno - Type your way to the summit! A climbing-themed typing game."/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" type="image/svg+xml" href="icon.svg"/>
+<link rel="apple-touch-icon" href="icon-apple.png"/>
+<title>Typing Dyno</title>
+<style>
+/* ============================================================
+   TYPING DYNO - Main Stylesheet
+   Licensed under GNU General Public License v3 (GPL-3.0)
+   See LICENSE file for details.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg-deep: #0a0e1a;
+  --bg-dark: #111827;
+  --bg-card: #1a2234;
+  --bg-card-hover: #243044;
+  --accent-gold: #f9c74f;
+  --accent-orange: #f4a261;
+  --accent-red: #e76f51;
+  --accent-green: #06d6a0;
+  --accent-teal: #118ab2;
+  --accent-blue: #2e86c1;
+  --accent-purple: #9b5de5;
+  --text-primary: #f0f4f8;
+  --text-secondary: #8899aa;
+  --text-muted: #5a6a7a;
+  --mountain-dark: #2c2c54;
+  --mountain-mid: #3d3d5c;
+  --mountain-light: #4a4e69;
+  --danger: #e63946;
+  --success: #06d6a0;
+  --warning: #f9c74f;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: 'Rajdhani', sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---- SCREENS ---- */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: opacity 0.4s ease;
+}
+.screen.active { display: flex; }
+
+/* ---- HOME SCREEN ---- */
+#homeScreen {
+  background: linear-gradient(180deg, #0a0e1a 0%, #111827 40%, #1a2234 100%);
+  overflow-y: auto;
+  justify-content: flex-start;
+  padding: 30px 20px 40px;
+}
+
+.home-logo-container {
+  width: 100%;
+  max-width: 420px;
+  margin: 20px auto 10px;
+  display: flex;
+  justify-content: center;
+}
+.home-logo-container svg { width: 100%; max-width: 380px; height: auto; }
+
+.home-mountain-art {
+  width: 100%;
+  max-width: 500px;
+  height: 180px;
+  margin: 10px auto;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.home-mountain-art svg { width: 100%; height: 100%; }
+
+.home-tagline {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 2px;
+  margin: 8px 0 24px;
+  text-transform: uppercase;
+}
+
+.mode-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.mode-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 22px 24px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+.mode-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 60%);
+  pointer-events: none;
+}
+.mode-card:hover, .mode-card:active {
+  background: var(--bg-card-hover);
+  border-color: rgba(255,255,255,0.15);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+.mode-card-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+.mode-card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+.mode-card-icon.normal { background: linear-gradient(135deg, #e85d04, #d62828); }
+.mode-card-icon.freesolo { background: linear-gradient(135deg, #06d6a0, #118ab2); }
+
+.mode-card-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.mode-card-subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.mode-card-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  padding-left: 64px;
+}
+
+.mode-card .play-arrow {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 22px;
+  transition: color 0.25s, transform 0.25s;
+}
+.mode-card:hover .play-arrow {
+  color: var(--accent-gold);
+  transform: translateY(-50%) translateX(3px);
+}
+
+.home-footer-links {
+  display: flex;
+  gap: 24px;
+  justify-content: center;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+.home-footer-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 13px;
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 1px;
+  transition: color 0.2s;
+  text-transform: uppercase;
+}
+.home-footer-links a:hover { color: var(--accent-gold); }
+
+/* ---- GAME SCREEN ---- */
+#gameScreen {
+  display: none;
+  background: var(--bg-deep);
+  justify-content: flex-start;
+  align-items: stretch;
+  padding: 0;
+}
+#gameScreen.active { display: flex; }
+
+.game-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+/* Top HUD */
+.game-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: rgba(10,14,26,0.9);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  flex-shrink: 0;
+  gap: 8px;
+}
+.hud-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+}
+.hud-label { color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }
+.hud-value { color: var(--accent-gold); font-weight: 700; font-size: 15px; }
+.hud-icon { font-size: 16px; }
+
+.hud-lives {
+  display: flex;
+  gap: 4px;
+}
+.hud-heart { font-size: 14px; transition: transform 0.2s; }
+.hud-heart.lost { opacity: 0.2; filter: grayscale(1); }
+.hud-heart.pulse { animation: heartPulse 0.3s ease; }
+
+@keyframes heartPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+/* Mountain / Climber viewport */
+.game-viewport {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+  background: linear-gradient(180deg, #0f3460 0%, #1a5276 40%, #2c3e50 100%);
+}
+
+.viewport-mountain {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.viewport-mountain svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Progress track on mountain */
+.progress-track {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+}
+.progress-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(0deg, var(--accent-gold), var(--accent-green));
+  border-radius: 2px;
+  transition: height 0.6s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+
+/* Climber sprite positioned on track */
+.climber-container {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  transition: bottom 0.6s cubic-bezier(0.25,0.46,0.45,0.94);
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.climber-container svg {
+  width: 52px;
+  height: auto;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
+}
+.climber-container.climbing {
+  animation: climbBounce 0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+@keyframes climbBounce {
+  0% { transform: translateX(-50%) translateY(0); }
+  40% { transform: translateX(-50%) translateY(-8px); }
+  70% { transform: translateX(-50%) translateY(2px); }
+  100% { transform: translateX(-50%) translateY(0); }
+}
+
+/* Level badge on viewport */
+.level-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(10,14,26,0.85);
+  border: 1px solid rgba(249,199,79,0.3);
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 12px;
+  color: var(--accent-gold);
+  letter-spacing: 1px;
+  z-index: 6;
+}
+
+/* Mode badge */
+.mode-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(10,14,26,0.85);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  z-index: 6;
+}
+.mode-badge.normal { border: 1px solid rgba(232,93,4,0.4); color: var(--accent-orange); }
+.mode-badge.freesolo { border: 1px solid rgba(6,214,160,0.4); color: var(--accent-green); }
+
+/* Cloud layers (animated parallax) */
+.cloud-layer {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 300%;
+  height: 40%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.08;
+}
+.cloud-layer.layer1 { animation: cloudDrift1 60s linear infinite; }
+.cloud-layer.layer2 { animation: cloudDrift2 90s linear infinite; top: 10%; opacity: 0.05; }
+@keyframes cloudDrift1 { from { transform: translateX(0); } to { transform: translateX(33.33%); } }
+@keyframes cloudDrift2 { from { transform: translateX(0); } to { transform: translateX(33.33%); } }
+
+/* Typing area */
+.typing-area {
+  flex-shrink: 0;
+  background: rgba(10,14,26,0.95);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 16px;
+}
+
+/* Timer bar */
+.timer-bar-container {
+  margin-bottom: 12px;
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.timer-bar {
+  height: 100%;
+  width: 100%;
+  border-radius: 3px;
+  transition: width 0.1s linear, background-color 0.5s ease;
+  background: var(--accent-green);
+}
+.timer-bar.warning { background: var(--accent-gold); }
+.timer-bar.danger { background: var(--danger); animation: timerPulse 0.5s ease infinite alternate; }
+@keyframes timerPulse { from { opacity: 1; } to { opacity: 0.6; } }
+
+/* Word display */
+.word-display {
+  text-align: center;
+  margin-bottom: 12px;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.word-char {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 22px;
+  color: var(--text-secondary);
+  transition: color 0.1s, transform 0.1s;
+  display: inline-block;
+  min-width: 12px;
+  text-align: center;
+  padding: 2px 1px;
+  border-radius: 3px;
+}
+.word-char.space { min-width: 10px; background: rgba(255,255,255,0.03); border-radius: 3px; }
+.word-char.correct { color: var(--accent-green); background: rgba(6,214,160,0.1); }
+.word-char.incorrect { color: var(--danger); background: rgba(230,57,70,0.15); animation: charShake 0.15s ease; }
+.word-char.current { color: var(--text-primary); border-bottom: 2px solid var(--accent-gold); }
+
+@keyframes charShake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+/* Input field */
+.input-wrapper {
+  position: relative;
+}
+.game-input {
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  color: var(--text-primary);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 18px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  caret-color: var(--accent-gold);
+  -webkit-appearance: none;
+}
+.game-input:focus {
+  border-color: rgba(249,199,79,0.4);
+  box-shadow: 0 0 0 3px rgba(249,199,79,0.1);
+}
+.game-input::placeholder { color: var(--text-muted); font-size: 15px; }
+.game-input.error {
+  border-color: rgba(230,57,70,0.5);
+  box-shadow: 0 0 0 3px rgba(230,57,70,0.1);
+  animation: inputShake 0.2s ease;
+}
+@keyframes inputShake {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* Skip indicator */
+.skip-indicator {
+  text-align: center;
+  margin-top: 6px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+/* ---- LEVEL UP OVERLAY ---- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  backdrop-filter: blur(4px);
+}
+.overlay.active { display: flex; }
+
+.level-up-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(249,199,79,0.3);
+  border-radius: 24px;
+  padding: 40px 36px;
+  text-align: center;
+  max-width: 360px;
+  width: 90%;
+  animation: cardPop 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(249,199,79,0.1);
+}
+@keyframes cardPop {
+  0% { transform: scale(0.7); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.level-up-icon { font-size: 48px; margin-bottom: 12px; animation: iconBounce 0.6s ease; }
+@keyframes iconBounce {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.level-up-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--accent-gold);
+  margin-bottom: 4px;
+  text-shadow: 0 0 20px rgba(249,199,79,0.3);
+}
+.level-up-sub {
+  color: var(--text-secondary);
+  font-size: 15px;
+  margin-bottom: 20px;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.achievement-badge {
+  background: linear-gradient(135deg, rgba(249,199,79,0.1), rgba(244,162,97,0.1));
+  border: 1px solid rgba(249,199,79,0.2);
+  border-radius: 12px;
+  padding: 12px 20px;
+  margin: 0 auto 20px;
+  max-width: 280px;
+}
+.achievement-badge .ach-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--accent-gold);
+  font-family: 'Share Tech Mono', monospace;
+  margin-bottom: 4px;
+}
+.achievement-badge .ach-text {
+  font-size: 15px;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.btn-continue {
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-orange));
+  color: #111;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 40px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  text-transform: uppercase;
+}
+.btn-continue:hover, .btn-continue:active {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(249,199,79,0.3);
+}
+
+/* ---- POWER UP SELECTION ---- */
+.powerup-cards {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.powerup-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  padding: 20px 16px;
+  width: 100px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.powerup-card:hover, .powerup-card:active {
+  border-color: var(--accent-gold);
+  background: var(--bg-card-hover);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(249,199,79,0.2);
+}
+.powerup-card .pu-icon { font-size: 32px; margin-bottom: 8px; }
+.powerup-card .pu-name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent-gold);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.powerup-card .pu-desc { font-size: 11px; color: var(--text-muted); line-height: 1.3; }
+
+/* ---- GAME OVER / WIN SCREEN ---- */
+.result-card {
+  background: var(--bg-card);
+  border-radius: 24px;
+  padding: 36px 32px;
+  text-align: center;
+  max-width: 400px;
+  width: 92%;
+  animation: cardPop 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+.result-icon { font-size: 56px; margin-bottom: 8px; }
+.result-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 26px;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+.result-title.win { color: var(--accent-gold); text-shadow: 0 0 20px rgba(249,199,79,0.3); }
+.result-title.lose { color: var(--danger); }
+.result-sub { color: var(--text-secondary); font-size: 14px; margin-bottom: 20px; font-family: 'Share Tech Mono', monospace; }
+
+.result-stats {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.result-stat { text-align: center; }
+.result-stat .stat-val {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+.result-stat .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; font-family: 'Share Tech Mono', monospace; }
+
+.result-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.btn-result {
+  padding: 11px 24px;
+  border-radius: 10px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  letter-spacing: 0.5px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  text-transform: uppercase;
+}
+.btn-result:hover, .btn-result:active { transform: translateY(-2px); }
+.btn-result.primary { background: linear-gradient(135deg, var(--accent-gold), var(--accent-orange)); color: #111; box-shadow: 0 4px 14px rgba(249,199,79,0.25); }
+.btn-result.secondary { background: var(--bg-card-hover); color: var(--text-secondary); border: 1px solid rgba(255,255,255,0.1); }
+
+/* ---- NAME ENTRY ---- */
+.name-entry {
+  margin: 16px 0 8px;
+}
+.name-entry label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.name-input-wrapper {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+.name-input {
+  width: 56px;
+  height: 50px;
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px;
+  color: var(--accent-gold);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  caret-color: transparent;
+}
+.name-input:focus {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 3px rgba(249,199,79,0.15);
+}
+.name-input-full {
+  width: 170px;
+  height: 42px;
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px;
+  color: var(--accent-gold);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 6px;
+  outline: none;
+  caret-color: transparent;
+  transition: border-color 0.2s;
+}
+.name-input-full:focus { border-color: var(--accent-gold); }
+
+/* ---- LEADERBOARD ---- */
+#leaderboardScreen {
+  background: linear-gradient(180deg, #0a0e1a 0%, #111827 100%);
+  overflow-y: auto;
+  padding: 30px 16px 40px;
+  justify-content: flex-start;
+  align-items: center;
+}
+.lb-header {
+  text-align: center;
+  margin-bottom: 20px;
+  width: 100%;
+}
+.lb-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--accent-gold);
+  margin-bottom: 4px;
+}
+.lb-sub { color: var(--text-muted); font-size: 13px; font-family: 'Share Tech Mono', monospace; }
+
+.lb-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  justify-content: center;
+}
+.lb-tab {
+  padding: 8px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.lb-tab.active, .lb-tab:hover {
+  background: var(--accent-gold);
+  color: #111;
+  border-color: var(--accent-gold);
+}
+
+.lb-table {
+  width: 100%;
+  max-width: 440px;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+.lb-table th {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  text-align: left;
+  padding: 0 12px 8px;
+  font-family: 'Share Tech Mono', monospace;
+}
+.lb-table th:last-child { text-align: right; }
+.lb-row {
+  background: var(--bg-card);
+  border-radius: 10px;
+  transition: background 0.2s;
+}
+.lb-row:hover { background: var(--bg-card-hover); }
+.lb-row.highlight {
+  background: linear-gradient(135deg, rgba(249,199,79,0.12), rgba(6,214,160,0.08));
+  border: 1px solid rgba(249,199,79,0.25);
+}
+.lb-row td {
+  padding: 11px 12px;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.lb-row td:first-child {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  width: 34px;
+  text-align: center;
+}
+.lb-row td:last-child { text-align: right; font-family: 'Share Tech Mono', monospace; font-size: 13px; color: var(--text-secondary); }
+.rank-1 { color: var(--accent-gold) !important; }
+.rank-2 { color: #c0c0c0 !important; }
+.rank-3 { color: #cd7f32 !important; }
+
+.lb-name { font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+
+.lb-back {
+  margin-top: 24px;
+  padding: 10px 28px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.lb-back:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+
+/* ---- ABOUT PAGE ---- */
+#aboutScreen {
+  background: linear-gradient(180deg, #0a0e1a 0%, #111827 100%);
+  overflow-y: auto;
+  padding: 30px 20px 50px;
+  justify-content: flex-start;
+  align-items: center;
+}
+.about-container { max-width: 560px; width: 100%; }
+.about-logo {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.about-logo svg { width: 200px; height: auto; }
+.about-section {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.about-section-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-gold);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.about-text {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.about-text a {
+  color: var(--accent-teal);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(17,138,178,0.4);
+  transition: color 0.2s, border-color 0.2s;
+}
+.about-text a:hover { color: var(--accent-gold); border-color: var(--accent-gold); }
+
+.about-back {
+  margin-top: 24px;
+  padding: 10px 28px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  align-self: flex-start;
+}
+.about-back:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+
+/* ---- GPL FOOTER ---- */
+.gpl-notice {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  padding: 6px;
+  font-size: 9px;
+  color: var(--text-muted);
+  opacity: 0.5;
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+  z-index: 1;
+}
+.gpl-notice.hidden { display: none; }
+
+/* ---- FLOATING PARTICLES ---- */
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 4;
+}
+
+/* ---- DEATH OVERLAY (Free Solo) ---- */
+.death-flash {
+  position: fixed;
+  inset: 0;
+  background: rgba(230,57,70,0.4);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 200;
+}
+.death-flash.active { opacity: 1; }
+
+/* ---- RESPONSIVE ---- */
+@media (max-height: 700px) {
+  .game-viewport { min-height: 120px; }
+  .typing-area { padding: 10px 14px; }
+  .word-char { font-size: 18px; }
+  .game-input { padding: 10px 14px; font-size: 16px; }
+  .game-hud { padding: 6px 12px; }
+  .hud-value { font-size: 13px; }
+  .climber-container svg { width: 38px; }
+  .level-badge { font-size: 10px; padding: 4px 10px; }
+}
+
+@media (max-height: 580px) {
+  .game-viewport { min-height: 80px; }
+  .typing-area { padding: 6px 12px; }
+  .timer-bar-container { margin-bottom: 6px; height: 4px; }
+  .word-display { margin-bottom: 6px; min-height: 28px; }
+  .word-char { font-size: 16px; }
+  .game-input { padding: 8px 12px; font-size: 15px; }
+  .game-hud { padding: 4px 10px; }
+  .hud-value { font-size: 12px; }
+  .hud-label { font-size: 8px; }
+  .climber-container svg { width: 30px; }
+  .skip-indicator { display: none; }
+}
+
+@media (min-width: 768px) {
+  .game-viewport { min-height: 260px; }
+  .word-char { font-size: 26px; }
+  .game-input { font-size: 22px; }
+}
+
+/* Confetti */
+.confetti-piece {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  z-index: 300;
+  border-radius: 2px;
+}
+
+/* Offline indicator */
+.offline-badge {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--danger);
+  color: #fff;
+  padding: 4px 14px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-family: 'Share Tech Mono', monospace;
+  letter-spacing: 1px;
+  z-index: 999;
+  display: none;
+}
+.offline-badge.show { display: block; }
+</style>
+</head>
+<body>
+
+<!-- Death flash overlay for free solo -->
+<div class="death-flash" id="deathFlash"></div>
+
+<!-- Offline indicator -->
+<div class="offline-badge" id="offlineBadge">⚡ OFFLINE MODE</div>
+
+<!-- ===================== HOME SCREEN ===================== -->
+<div class="screen active" id="homeScreen">
+  <div class="home-logo-container" id="homeLogo"></div>
+  <div class="home-mountain-art" id="homeMountainArt"></div>
+  <p class="home-tagline">Type · Climb · Conquer the Summit</p>
+
+  <div class="mode-cards">
+    <div class="mode-card" onclick="startMode('normal')">
+      <div class="mode-card-header">
+        <div class="mode-card-icon normal">🧗</div>
+        <div>
+          <div class="mode-card-title">Normal Mode</div>
+          <div class="mode-card-subtitle">With full climbing gear</div>
+        </div>
+      </div>
+      <div class="mode-card-desc">
+        You have 3 lives. A generous timer starts you off, but tightens as you ascend. Reach the summit at Level 150 to win. Power-ups unlock every 50 levels.
+      </div>
+      <span class="play-arrow">▶</span>
+    </div>
+
+    <div class="mode-card" onclick="startMode('freesolo')">
+      <div class="mode-card-header">
+        <div class="mode-card-icon freesolo">🏔️</div>
+        <div>
+          <div class="mode-card-title">Free Solo</div>
+          <div class="mode-card-subtitle">No gear. No safety net.</div>
+        </div>
+      </div>
+      <div class="mode-card-desc">
+        One wrong keystroke and it's over. No lives, no safety net — just you and the mountain. For those who dare.
+      </div>
+      <span class="play-arrow">▶</span>
+    </div>
+  </div>
+
+  <div class="home-footer-links">
+    <a href="#" onclick="showScreen('leaderboardScreen'); return false;">🏆 Leaderboard</a>
+    <a href="#" onclick="showScreen('aboutScreen'); return false;">ℹ️ About</a>
+  </div>
+</div>
+
+<!-- ===================== GAME SCREEN ===================== -->
+<div class="screen" id="gameScreen">
+  <div class="game-layout">
+    <!-- HUD -->
+    <div class="game-hud">
+      <div class="hud-item">
+        <span class="hud-icon">📍</span>
+        <div>
+          <div class="hud-label">Level</div>
+          <div class="hud-value" id="hudLevel">1</div>
+        </div>
+      </div>
+      <div class="hud-item">
+        <span class="hud-icon">⏱️</span>
+        <div>
+          <div class="hud-label">Time</div>
+          <div class="hud-value" id="hudTime">0:00</div>
+        </div>
+      </div>
+      <div class="hud-item">
+        <span class="hud-icon">🎯</span>
+        <div>
+          <div class="hud-label">Score</div>
+          <div class="hud-value" id="hudScore">0</div>
+        </div>
+      </div>
+      <div class="hud-item" id="hudLivesContainer">
+        <div class="hud-lives" id="hudLives">
+          <span class="hud-heart">❤️</span>
+          <span class="hud-heart">❤️</span>
+          <span class="hud-heart">❤️</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mountain Viewport -->
+    <div class="game-viewport" id="gameViewport">
+      <!-- Cloud layers -->
+      <div class="cloud-layer layer1" id="cloudLayer1"></div>
+      <div class="cloud-layer layer2" id="cloudLayer2"></div>
+
+      <!-- Mountain background -->
+      <div class="viewport-mountain" id="viewportMountain"></div>
+
+      <!-- Progress track -->
+      <div class="progress-track" style="left:50%; transform:translateX(-50%);">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <!-- Level badge -->
+      <div class="level-badge" id="levelBadge">LVL 1</div>
+      <!-- Mode badge -->
+      <div class="mode-badge normal" id="modeBadge">NORMAL</div>
+
+      <!-- Climber -->
+      <div class="climber-container" id="climberContainer"></div>
+    </div>
+
+    <!-- Typing Area -->
+    <div class="typing-area">
+      <div class="timer-bar-container">
+        <div class="timer-bar" id="timerBar"></div>
+      </div>
+      <div class="word-display" id="wordDisplay"></div>
+      <div class="input-wrapper">
+        <input type="text" class="game-input" id="gameInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Start typing..." />
+      </div>
+      <div class="skip-indicator" id="skipIndicator"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== LEADERBOARD SCREEN ===================== -->
+<div class="screen" id="leaderboardScreen">
+  <div class="lb-header">
+    <div class="lb-title">🏆 LEADERBOARD</div>
+    <div class="lb-sub">Top 20 Climbers</div>
+  </div>
+  <div class="lb-tabs">
+    <button class="lb-tab active" onclick="switchLBTab('normal')">Normal</button>
+    <button class="lb-tab" onclick="switchLBTab('freesolo')">Free Solo</button>
+  </div>
+  <table class="lb-table" id="lbTable">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Climber</th>
+        <th>Level</th>
+        <th>Time</th>
+      </tr>
+    </thead>
+    <tbody id="lbBody"></tbody>
+  </table>
+  <button class="lb-back" onclick="showScreen('homeScreen')">← Back</button>
+</div>
+
+<!-- ===================== ABOUT SCREEN ===================== -->
+<div class="screen" id="aboutScreen">
+  <div class="about-container">
+    <button class="about-back" onclick="showScreen('homeScreen')">← Back</button>
+    <div class="about-logo" id="aboutLogo"></div>
+
+    <div class="about-section">
+      <div class="about-section-title">📖 Inspiration</div>
+      <p class="about-text">
+        Typing Dyno was inspired by the incredible achievement of <strong style="color:var(--text-primary)">Alex Honnold</strong>, who made history by completing a <strong style="color:var(--text-primary)">free solo climb</strong> — scaling a vertical cliff face hundreds of meters high with absolutely no ropes, harnesses, or safety equipment. The sheer focus, precision, and nerve required for such a feat became the foundation of this game's concept.<br><br>
+        Read more about this breathtaking achievement:<br>
+        <a href="https://www.bbc.com/news/articles/c4gl0njzxjdo" target="_blank" rel="noopener">BBC News — Alex Honnold's Free Solo Climb</a>
+      </p>
+    </div>
+
+    <div class="about-section">
+      <div class="about-section-title">🎮 How It Works</div>
+      <p class="about-text">
+        In <strong style="color:var(--accent-orange)">Normal Mode</strong>, you have 3 lives and a safety net of gear. Words and phrases appear on screen, and you must type them correctly before the timer runs out. Every 10 correct answers earns you a new level, with increasingly challenging words and shorter timers. Every 50 levels, you reach a plateau and can choose a power-up.<br><br>
+        In <strong style="color:var(--accent-green)">Free Solo Mode</strong>, there is no margin for error. A single incorrect keystroke ends your climb immediately — just like a free solo climber with no safety net. Only the most precise typists will reach the summit.
+      </p>
+    </div>
+
+    <div class="about-section">
+      <div class="about-section-title">🏔️ Game Rules</div>
+      <p class="about-text">
+        • <strong style="color:var(--text-primary)">Level 1–150:</strong> Type words and phrases correctly to climb the mountain.<br>
+        • <strong style="color:var(--text-primary)">Every 10 levels:</strong> A level-up celebration with an achievement badge.<br>
+        • <strong style="color:var(--text-primary)">Every 50 levels:</strong> Choose one of three power-ups (Extra Life, Skip, or Double Speed).<br>
+        • <strong style="color:var(--text-primary)">Level 150:</strong> The summit! You've conquered the mountain.<br>
+        • <strong style="color:var(--text-primary)">Timer:</strong> Starts generous and shrinks as you ascend.<br>
+        • <strong style="color:var(--text-primary)">Leaderboard:</strong> Top 20 rankings per mode, sorted by level then time.
+      </p>
+    </div>
+
+    <div class="about-section">
+      <div class="about-section-title">🔗 Project</div>
+      <p class="about-text">
+        Typing Dyno is an open source project. View the source code and contribute on GitHub:<br><br>
+        <a href="https://github.com/paladinv/Typing-Dyno" target="_blank" rel="noopener">github.com/paladinv/Typing-Dyno</a>
+      </p>
+    </div>
+
+    <div class="about-section">
+      <div class="about-section-title">⚖️ License</div>
+      <p class="about-text">
+        This software is licensed under the <strong style="color:var(--text-primary)">GNU General Public License v3 (GPL-3.0)</strong>. This means you are free to use, study, modify, and distribute this software, provided that any derivative works are also distributed under the same license. See the full license text at <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">gnu.org/licenses/gpl-3.0</a>.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== OVERLAYS ===================== -->
+<!-- Level Up Overlay -->
+<div class="overlay" id="levelUpOverlay">
+  <div class="level-up-card">
+    <div class="level-up-icon" id="levelUpIcon">⛰️</div>
+    <div class="level-up-title" id="levelUpTitle">LEVEL UP!</div>
+    <div class="level-up-sub" id="levelUpSub">You reached Level 11</div>
+    <div class="achievement-badge">
+      <div class="ach-label">Achievement Unlocked</div>
+      <div class="ach-text" id="achievementText">Steady Hands</div>
+    </div>
+    <button class="btn-continue" onclick="continueFromLevelUp()">Continue Climbing →</button>
+  </div>
+</div>
+
+<!-- Power-Up Selection Overlay -->
+<div class="overlay" id="powerupOverlay">
+  <div class="level-up-card">
+    <div class="level-up-icon">⚡</div>
+    <div class="level-up-title" style="color: var(--accent-green);">PLATEAU REACHED</div>
+    <div class="level-up-sub" id="powerupLevelText">You reached a resting point</div>
+    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 4px; text-align:center;">Choose a power-up to aid your ascent:</p>
+    <div class="powerup-cards">
+      <div class="powerup-card" onclick="selectPowerup('extralife')">
+        <div class="pu-icon">❤️</div>
+        <div class="pu-name">Extra Life</div>
+        <div class="pu-desc">+1 life added to your reserves</div>
+      </div>
+      <div class="powerup-card" onclick="selectPowerup('skip')">
+        <div class="pu-icon">⏭️</div>
+        <div class="pu-name">Skip</div>
+        <div class="pu-desc">Skip your next difficult word</div>
+      </div>
+      <div class="powerup-card" onclick="selectPowerup('doublespeed')">
+        <div class="pu-icon">🚀</div>
+        <div class="pu-name">Double Speed</div>
+        <div class="pu-desc">Level up 2x for 15 seconds</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Game Over Overlay -->
+<div class="overlay" id="gameOverOverlay">
+  <div class="result-card">
+    <div class="result-icon" id="resultIcon">💀</div>
+    <div class="result-title lose" id="resultTitle">GAME OVER</div>
+    <div class="result-sub" id="resultSub">The mountain defeated you</div>
+    <div class="result-stats">
+      <div class="result-stat">
+        <div class="stat-val" id="resultLevel">42</div>
+        <div class="stat-label">Level</div>
+      </div>
+      <div class="result-stat">
+        <div class="stat-val" id="resultTime">2:34</div>
+        <div class="stat-label">Time</div>
+      </div>
+      <div class="result-stat">
+        <div class="stat-val" id="resultScore">1240</div>
+        <div class="stat-label">Score</div>
+      </div>
+    </div>
+    <div id="nameEntrySection" style="display:none;">
+      <div class="name-entry">
+        <label>Enter your name (3 characters)</label>
+        <div class="name-input-wrapper">
+          <input type="text" class="name-input-full" id="nameInput" maxlength="3" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="AAA"/>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top:12px;">
+        <button class="btn-result primary" onclick="submitName()">Submit ✓</button>
+      </div>
+    </div>
+    <div class="result-buttons" id="resultButtons">
+      <button class="btn-result primary" onclick="restartGame()">↺ Play Again</button>
+      <button class="btn-result secondary" onclick="goHome()">Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== GPL NOTICE ===================== -->
+<div class="gpl-notice" id="gplNotice">
+  Typing Dyno — Licensed under GNU General Public License v3 (GPL-3.0). Free to use, modify, and distribute.
+</div>
+
+<!-- ===================== SCRIPTS ===================== -->
+<script>
+// ============================================================
+// TYPING DYNO — Word List (Embedded)
+// Licensed under GNU General Public License v3 (GPL-3.0)
+// ============================================================
+
+const WORDS_DB = {
+  tier1: ["the","and","for","are","but","not","you","all","can","had","her","was","one","our","out","day","get","has","him","his","how","its","let","may","new","now","old","see","way","who","boy","did","run","fun","sun","top","cup","map","hat","bat","red","big","hot","ice","jam","key","log","mud","net","oak","pen","rat","sky","tea","van","war","yak","zip","arc","axe","bay","cob","cue","dew","ego","fig","gem","hop","ink","ivy","jab","kit","lid","mop","nap","orb","paw","rib","sap","tap","urn","vow","wax","zoo","aim","app","bun","cop","dim","dip","dry","dug","ear","eat","end","era","eve","eye","fan","far","fat","fir","fit","fix","flu","fly","fog","fox","fry","fur","gap","gas","gin","god","gun","gut","guy","gym","hay","hen","hid","hip","hit","hog","hue","hug","hum","hut","ill","imp","ion","jag","jar","jaw","jet","jig","job","jog","joy","jug","jut","keg","ken","kin","lab","lad","lag","lap","law","lay","lea","led","leg","lie","lip","lit","lot","low","lug","mad","man","mar","mat","max","men","met","mid","mix","mob","mod","mow","mug","nag","nay","nip","nit","nod","nor","nun","nut","oaf","oar","oat","odd","ode","off","oft","oil","opt","ore","ova","owe","owl","own","pad","pal","pan","par","pat","pay","pea","peg","per","pet","pie","pig","pin","pit","ply","pod","pop","pot","pow","pro","pry","pub","pug","pun","pup","put","rag","ram","ran","rap","raw","ray","ref","rep","rev","rid","rig","rim","rip","rob","rod","rot","row","rub","rug","rum","rut","rye","sac","sad","sag","sat","saw","say","sea","set","sew","she","shy","sin","sip","sir","sis","sit","six","ski","sly","sob","sod","son","sop","sot","sow","sox","soy","spa","spy","sty","sub","sue","sum","sup","tab","tad","tag","tan","tar","tax","ten","thy","tic","tie","tin","tip","toe","ton","too","tot","tow","toy","try","tub","tug","tun","two","ugh","use","vat","vet","via","vie","vim","wad","wag","wet","wig","win","wit","woe","wok","won","woo","wow","yam","yap","yaw","yea","yes","yet","yew","zap","zen","zig"],
+  tier2: ["able","also","area","army","away","baby","back","ball","band","bank","bare","base","bath","bear","beat","been","bell","best","bird","bite","blow","blue","boat","body","bomb","bond","bone","book","born","both","bowl","burn","busy","cake","call","calm","came","camp","card","care","case","cash","cast","cave","cell","chat","chip","city","club","coal","coat","code","cold","come","cook","cool","copy","core","cost","crew","cure","dark","data","dead","deal","dear","deep","desk","diet","dirt","dish","disk","does","done","door","down","draw","drew","drop","drug","dual","dust","duty","each","earn","ease","east","easy","edge","else","even","ever","evil","exam","face","fact","fail","fair","fall","fame","farm","fast","fate","fear","feed","feel","feet","fell","felt","file","fill","film","find","fine","fire","firm","fish","flat","flew","flow","foam","fold","folk","food","fool","foot","form","fort","foul","four","free","from","fuel","full","fund","fury","fuse","gain","game","gate","gave","gaze","gear","gene","gift","girl","give","glad","glow","glue","goal","goes","gold","gone","good","grab","gray","grew","grid","grip","grow","gulf","guru","gust","hack","half","hall","hand","hang","hard","harm","hate","have","head","hear","heat","held","hell","help","herb","here","hero","hide","high","hill","hint","hire","hold","hole","home","hood","hook","hope","host","hour","huge","hung","hunt","hurt","icon","idea","inch","into","iron","item","jack","jail","jazz","jean","jerk","join","joke","jump","jury","just","keen","keep","kept","kick","kill","kind","king","knee","knew","knit","knob","knot","know","lack","laid","lake","lamp","land","lane","last","late","lawn","lead","lean","leap","left","lend","less","life","lift","like","line","link","lion","list","live","load","loan","lock","lone","long","look","lord","lose","loss","lost","love","luck","lung","made","mail","main","make","male","mall","many","mark","mass","mate","meal","mean","meat","meet","melt","memo","menu","mere","mess","mild","mile","milk","mill","mind","mine","miss","mode","mood","moon","more","most","move","much","must","myth","nail","name","navy","near","neat","neck","need","nest","next","nice","nine","node","none","noon","norm","nose","note","noun","nude","oath","once","only","onto","open","oral","ours","over","pace","pack","page","paid","pain","pair","pale","palm","park","part","pass","past","path","peak","pick","pink","pipe","plan","play","plea","plot","plug","plus","poem","poet","poll","pond","pool","poor","pope","port","pose","post","pour","pray","prey","pull","pump","pure","push","quit","quiz","race","rain","rank","rare","rate","read","real","rear","rely","rent","rest","rice","rich","ride","ring","rise","risk","road","rock","rode","role","roll","roof","room","root","rope","rose","rude","rule","rush","safe","said","sake","sale","salt","same","sand","sang","save","seal","seat","seed","seek","seem","seen","self","sell","send","sent","shed","ship","shop","shot","show","shut","sick","side","sigh","sign","silk","sing","sink","site","size","skin","slip","slow","snap","snow","sock","soft","soil","sold","sole","some","song","soon","sort","soul","span","spin","spot","star","stay","stem","step","stop","such","suit","sure","swim","tail","take","talk","tall","tank","task","team","tear","tell","tend","tent","term","test","text","than","that","them","then","they","thin","this","thus","tied","tier","till","time","tiny","tire","told","toll","tone","took","tool","torn","tour","town","trap","tree","trim","trip","true","tube","tune","turn","twin","type","ugly","unit","upon","used","user","vale","vary","vast","very","view","vine","visa","void","volt","vote","wade","wage","wait","wake","walk","wall","want","ward","warm","warn","wash","wave","weak","wear","week","well","went","were","west","what","when","whom","wide","wife","wild","will","wind","wine","wing","wire","wise","wish","with","wood","word","wore","work","worm","worn","wrap","yard","yeah","year","your","zero","zone"],
+  tier3: ["about","above","abuse","adapt","admit","adult","after","again","agent","agree","ahead","alarm","album","alert","alien","align","alive","allow","alone","along","alter","among","angel","anger","angle","angry","apart","apple","apply","arena","argue","arise","aside","asset","avoid","await","awake","award","aware","badly","basic","begin","being","below","bench","birth","black","blade","blame","blank","blast","bleed","blend","blind","block","blood","blown","board","bonus","boost","bound","brain","brand","brave","break","breed","brick","brief","bring","broad","broke","brown","brush","build","bunch","burst","buyer","cabin","carry","catch","cause","chain","chair","charm","chart","chase","cheap","check","cheek","chest","chief","child","chunk","civil","claim","clash","class","clean","clear","clerk","click","climb","cling","clock","clone","close","cloth","cloud","coach","coast","color","couch","could","count","court","cover","crack","craft","crash","crazy","cream","creek","crime","cross","crowd","crush","curve","cycle","daily","dance","death","delay","depth","dirty","doubt","dozen","draft","drain","drama","drank","drawn","dream","dress","drift","drink","drive","eager","early","earth","eight","elect","elite","empty","enemy","enjoy","enter","entry","equal","error","event","every","exact","exist","extra","faith","false","fancy","fault","feast","fence","fever","fiber","field","fifth","fifty","fight","final","first","flame","flash","fleet","flesh","float","flood","floor","flour","fluid","flush","force","forge","forth","found","frame","frank","fraud","fresh","front","fruit","fully","giant","given","glass","globe","glory","glove","going","grace","grade","grain","grand","grant","graph","grasp","grass","grave","great","green","greet","gross","group","guard","guess","guide","habit","happy","heart","heavy","hence","horse","hotel","house","human","humor","ideal","image","imply","index","inner","input","issue","ivory","joint","judge","juice","knife","knock","known","label","large","laser","later","laugh","layer","learn","least","leave","legal","level","light","limit","liver","local","loose","lover","lower","lucky","lunch","magic","major","maker","match","mayor","media","mercy","merit","metal","might","minor","minus","model","money","month","moral","motor","mount","mouse","mouth","movie","music","naked","nerve","never","night","noble","noise","north","noted","novel","nurse","occur","ocean","offer","often","opera","orbit","order","other","ought","outer","owner","oxide","paint","panel","panic","paper","party","pasta","patch","pause","peace","penny","phase","phone","photo","piano","piece","pilot","pitch","pixel","place","plain","plane","plant","plate","plaza","point","pound","power","press","price","pride","prime","print","prior","prize","proof","proud","prove","pupil","queen","quick","quiet","quite","quota","quote","radar","raise","rally","ranch","range","rapid","ratio","reach","ready","rebel","refer","reign","relax","reply","rider","ridge","rifle","right","rigid","rival","river","robin","robot","rough","round","route","royal","ruler","rural","saint","salad","scale","scene","scope","score","sense","serve","seven","shade","shake","shall","shame","shape","share","sharp","sheep","sheet","shelf","shell","shift","shine","shirt","shock","shoot","shore","short","shout","sight","since","sixth","sixty","skill","sleep","slice","slide","slope","smart","smell","smile","smoke","snake","solar","solid","solve","sorry","sound","south","space","spare","speak","speed","spend","spent","spill","spite","split","spoke","spray","squad","stack","staff","stage","stain","stake","stand","stare","start","state","steam","steel","steep","steer","stick","stiff","still","stock","stone","stood","store","storm","story","stove","strap","straw","strip","stuck","study","stuff","style","sugar","suite","super","surge","swear","sweep","sweet","swift","swing","sword","swore","sworn","table","taste","teach","teeth","thank","thick","thing","think","third","those","three","threw","throw","tight","title","today","token","topic","total","touch","tough","tower","trace","track","trade","trail","train","trait","treat","trend","trial","tribe","trick","tried","troop","truck","truly","trunk","trust","truth","twice","twist","uncle","under","union","unite","unity","until","upper","upset","urban","usage","usual","vague","valid","value","venue","verse","video","vigor","visit","vital","vivid","vocal","voice","voter","waste","watch","water","weigh","wheat","wheel","where","which","while","white","whole","whose","woman","world","worry","worse","worst","worth","would","wound","write","wrong","wrote","yacht","yield","young","youth"],
+  tier4: ["abandon","ability","abolish","absence","absorb","academy","accent","acclaim","account","achieve","acquire","address","admiral","advance","adverse","advisor","affects","afford","against","ancient","anxiety","anybody","anytime","apology","applied","appoint","approve","arrange","article","ascribe","assault","attempt","auditor","average","balance","banking","barrier","battery","because","bedroom","believe","beneath","benefit","besides","billion","biology","bizarre","blatant","borough","bracket","breathe","briefly","brought","cabinet","calcium","capable","capture","careful","catalog","caution","central","century","chapter","charter","chicken","chronic","circuit","climate","cluster","coastal","collect","college","combine","comfort","command","comment","compact","compare","compel","compete","complex","compose","compute","concept","concern","conduct","confess","confirm","confuse","connect","consent","contain","content","contest","context","control","convert","cooking","counter","country","courage","creator","cricket","culture","curious","current","cushion","customs","damaged","dancing","dealing","decline","default","defense","deliver","density","deposit","derived","despite","destroy","develop","devoted","digital","diploma","disable","discuss","display","distant","disturb","diverse","divorce","dolphin","drawing","earlier","eastern","economy","edition","educate","elected","element","embrace","emotion","emperor","endless","enforce","engaged","enhance","entropy","episode","essence","evening","examine","example","excited","exclude","execute","exhaust","exhibit","expense","explain","exploit","express","extract","extreme","factory","failure","fantasy","fashion","feature","fiction","fighter","filming","finally","finding","fitness","flatten","foreign","forever","formula","fortune","forward","founder","fragile","freedom","freight","fulfill","gallery","general","genetic","genuine","gesture","glasses","glimpse","gravity","grilled","grocery","growing","habitat","halfway","handful","harmful","heading","healthy","heavily","helpful","herself","highway","himself","history","holiday","honored","horizon","hostile","housing","however","hundred","hunting","husband","imagine","imitate","immense","implant","implied","implies","improve","include","inflate","inhabit","initial","innings","inspect","instead","integer","intense","interim","intrude","invaded","invent","invoice","involve","islands","jointly","journal","journey","justice","keeping","kitchen","landing","largely","lasting","lawsuit","leading","leisure","lengthy","liberal","liberty","library","license","limited","linking","literal","loading","located","logical","looking","machine","managed","manager","mandate","mansion","mapping","martial","massive","mastery","meaning","medical","meeting","mention","message","midtown","militia","mineral","minimal","minimum","miracle","missile","mission","mixture","monitor","monthly","morning","musical","mystery","natural","neither","network","nothing","noticed","nuclear","nursing","obvious","officer","offense","operate","opinion","optical","organic","outline","outside","overall","overlap","outlook","package","painful","parking","partner","passage","passing","passion","passive","patient","pattern","payment","penalty","pension","percent","perfect","perhaps","persist","pilgrim","pioneer","plastic","playing","pleased","pointed","popular","portion","possess","potency","poverty","powered","predict","prefer","premier","premium","prepare","present","prevent","preview","primary","printer","privacy","private","problem","proceed","process","produce","product","profile","program","promise","promote","protect","protein","protest","provide","purpose","putting","qualify","quarter","quickly","radical","raising","readily","reality","realize","rebuild","receipt","receive","records","recover","recruit","reduced","reflect","refugee","refused","regular","related","release","remains","removal","removed","renewed","replace","require","reserve","respond","restore","revenue","reverse","routine","running","rushing","sailing","satisfy","scatter","scholar","section","secured","seeking","segment","serious","session","several","shelter","shortly","showing","similar","skilled","slender","smoking","society","soldier","somehow","sorting","speaker","special","spirits","sponsor","stadium","started","station","storage","strange","stretch","striker","student","studied","subject","success","sudden","summary","support","suppose","surface","surgeon","surplus","suspect","suspend","teacher","teenage","tension","therapy","thought","tobacco","tonight","tourism","tourist","trading","traffic","trained","trainer","transit","trouble","trusted","typical","unclear","unified","uniform","unknown","unusual","updated","veteran","village","violent","visible","visitor","vitamin","volcano","voltage","warfare","warning","weather","website","wedding","welcome","whereas","whether","willing","witness","written","younger"],
+  tier5: ["abandoned","abilities","abolition","abundance","accelerate","accessible","accomplish","according","accountant","accumulate","accurately","additional","admiration","advantage","adventure","affordable","afternoon","aggravated","agreement","allegedly","ambassador","ammunition","analytical","animation","answering","apparently","appetizing","applicable","appreciate","arbitrary","arrangement","assembly","assessment","assignment","assistance","associated","assumption","atmosphere","attachment","attempting","attention","attraction","attributed","auditorium","authentic","authorized","autonomous","background","bankruptcy","bargaining","basketball","beneficial","biological","borrowing","boundaries","broadcasting","calculating","capitalism","catastrophe","celebrating","certificate","championship","chancellor","chromosome","circulation","citizenship","civilization","collaborate","collective","comfortable","commentary","communicate","community","comparison","compensation","competition","complicated","composition","compromise","comprehensive","conclusion","conditional","conducting","conference","confidence","connection","consequence","conservation","considerable","considering","consistency","constitution","constraint","construction","consultant","contaminate","contemporary","contribution","controversial","convenient","conversation","coordination","corporation","countryside","demonstrate","dependency","description","destination","determination","disappointed","disagreement","discrimination","distribution","documentary","educational","embarrassed","entertainment","environmental","establishing","examination","expectation","experimental","explanation","exploration","extraordinary","fascinating","functionality","fundamental","furthermore","generalizing","geographical","governmental","grandmother","guaranteed","handwriting","headquarters","historically","humanitarian","immediately","immigration","implementation","implications","incorporated","independent","individually","infrastructure","intellectual","intelligence","interesting","introduction","investigation","involvement","kindergarten","legislation","manufacturing","mathematical","measurement","metropolitan","misadventure","neighborhood","notification","observation","occasionally","occupational","operational","opportunities","organization","outstanding","overwhelming","parliamentary","participating","philosophical","photography","postponement","precipitation","predominantly","presentation","preservation","professionally","programming","psychological","publications","qualification","questionnaire","recommendation","reconstruction","refrigerator","representative","reproduction","responsibility","revolutionary","satisfactory","sophisticated","subscription","substantially","supplementary","supernatural","transportation","uncomfortable","undergraduate","understanding","unfortunately","unnecessary","unprecedented","volunteering","watermelon"],
+  phrasesShort: ["dont panic","free lunch","bad hair","lazy cat","dumb luck","hot dog","cold feet","blue moon","dark horse","dead end","egg timer","fat cat","fly ball","goat cheese","happy meal","ice cream","jelly bean","kale soup","lazy boy","mad cow","nap time","odd socks","say cheese","hi there","ok boomer","no way","go fish","play ball","buy low","stay gold","keep calm","turn left","mind blown","plot twist","mic drop","game over","boss fight","level up","ez win","clutch play","speed run","rage quit","alt tab","pixel art","combo breaker","bonus round","cheat code","power up","extra life"],
+  phrasesMedium: ["why so serious","taco cat","pizza time","fight me","send help","hold my beer","not my fault","blame canada","rip and tear","ctrl alt del","hello world","to be or not","to boldly go","easy peasy","banana split","cherry on top","cookie monster","dragon fruit","funky town","gummy bears","happy gilmore","kung fu panda","lemon squeezy","monkey business","noodle soup","orange is new","peanut butter","quantum leap","rubber duck","silly putty","totally tubular","um excuse me","very nice","whatcha doing","zero cool","yeet that","404 not found","loading please wait","insert coin","press start","player one","achievements unlocked","save the game","lives remaining","high score","game continues","bonus level","secret menu","hidden path","power move","stealth mode","ninja skills","wizard mode","pro gamer","speedrunning","glitch hunting","easter egg found","dark souls","try again","You Died","respawn point","final boss","victory royale","battle royale","storm circle"],
+  phrasesLong: ["why did the chicken cross the road","the quick brown fox jumps over the lazy dog","i am not a robot","please turn off your phone","the cake is a lie","winter is coming soon","may the force be with you","to infinity and beyond","im batman obviously","life finds a way always","show me the money please","Houston we have a problem","elementary my dear Watson","frankly my dear I dont care","just a small town girl","i am groot says groot","we are the champions of the world","this is the way they said","bring me my dinner please","all your base are belong to us","do you even lift bro","i should buy a boat now","this is fine everything is fine","that is what she said","420 blaze it dude","type fast or die trying","the mountain waits for no one","fingers to the keyboard go","type it like you mean it","captain your fingers are slipping","fingers on the keys soldier","the summit is so close now","every keystroke brings you closer","dont look down at your hands","climb with your fingers please","the mountain respects only typists","every word is one step up","type fast climb fast win fast"],
+  climbingPhrases: ["free solo","climb on","hold tight","rock face","chalk bag","belay me","route set","top rope","lead climb","summit push","carabiner clip","harness up","chalk your hands","mind the gap","send it clean","project done","redpoint ascent","flash onsight","grade the route","beta spray","crimp the hold","dyno the move","spot the climber","trust the process","fear the fall","embrace the climb","chalk is life","bouldering time","crack climbing","finger tape time","trust your grip","steady your nerves","eyes on the prize","summit fever","the mountain calls","vertical world","hold on tight","dont let go now","breathe and climb","find your rhythm","every hold counts","the path upward","push past limits","reach for glory","scaling the peak","high altitude dreams","the summit awaits","one move at a time","channel your focus","hands and heart","type and climb","keyboard mountaineer","the typing summit","fingers of steel","ascii ninja warrior","type to the top"],
+  techPhrases: ["hello world","null pointer","stack overflow","off by one","git commit","push to main","merge conflict","pull request","code review","rubber duck","deploy to prod","hotfix now","tech debt","scope creep","agile sprint","daily standup","MVP launch","A B testing","cookie consent","dark pattern","pixel perfect","responsive design","mobile first","cloud nine","server crash","database dump","memory leak","buffer overflow","cache miss","latency spike","ping pong","bandwidth limit","encryption key","hash collision","binary search","linked list","stack and queue","tree traversal","graph theory","quick sort","merge sort","bubble sort","binary tree","depth first search","breadth first","greedy algo","dynamic programming","brute force","edge case","unit test","integration test","regression test"],
+  foodPhrases: ["taco tuesday","pizza night","burger time","sushi roll","ramen bowl","curry favor","bread basket","cheese cake","chocolate bar","coffee bean","donut hole","egg nog","fish stick","grape juice","hot chocolate","ice cream sandwich","jelly roll","ketchup bottle","lemon drop","mango chutney","nachos grande","onion ring","pretzel stick","quinoa salad","rice pudding","sandwich shop","tacos are life","ultimate burger","veggie wrap","waffle cone","breakfast burrito","chicken nuggets","cookies and cream","deep dish pizza","everything bagel","french toast","grilled cheese","hot dog stand","irish cream","jalapeno popper","kettle corn","lobster roll","mac and cheese","noodle shop","ocean roll","pad thai","quesadilla grande","red hot wings"],
+  animalPhrases: ["lazy penguin","angry panda","silly goose","happy hippo","sneaky fox","wild horse","baby elephant","giant squid","fast cheetah","slow turtle","loud parrot","quiet mouse","fat walrus","thin gazelle","blue whale","red fox","black bear","white tiger","golden eagle","silver dolphin","grumpy cat","dancing bear","swimming duck","flying fish","running deer","hopping frog","digging mole","sleeping bat","hungry wolf","playful otter","the duck goes quack","the cow goes moo","elephants never forget","a fish out of water","let sleeping dogs lie","the early bird catches worm","bark up wrong tree","camel through needle","curiosity killed cat","crocodile tears flow"],
+  sportsPhrases: ["game changer","penalty kick","home run hit","slam dunk now","hat trick scored","buzzer beater","overtime play","sudden death","clean sweep done","photo finish","underdog wins","comeback king","bench warmer","star player","rookie sensation","world record set","personal best achieved","training hard daily","team spirit lives","championship bound","playoffs approaching","draft pick number","trade deadline coming","pre game show","half time dance","post game press","injury timeout called","fair play shown","sportsmanship award","the crowd goes wild","victory lap complete","celebration time now","trophy in hand","gold medal winner","silver medal proud"],
+  sciencePhrases: ["hypothesis formed","experiment run","control group set","peer review done","data collected now","results analyzed here","conclusions reached finally","theory proven correct","quantum mechanics rocks","relativity explained well","evolution theory holds","genetics decoded now","cell division time","photosynthesis process runs","mitosis and meiosis","dna double helix","periodic table rules","noble gas element","transition metal found","chemical reaction boom","newton third law","einsteins equation famous","planck constant small","speed of light fast","gravitational wave detected","black hole imaged","mars rover lands","voyager probe flies","large hadron collider","particle accelerator runs","fusion reactor dream","nuclear fission energy"],
+  moviePhrases: ["plot twist alert","villain wins","hero returns","final showdown","epic battle","surprise ending","flashback scene","credits roll now","sequel incoming","prequel exists","box office hit","cult classic film","indie film won","documentary evidence","mockumentary style","romantic comedy","dark comedy","horror film","sci fi movie","action hero","the chosen one","unlikely hero","sidekick wins","mentor dies always","love interest","best villain ever","worst movie ever","five star rating","zero star review","spoiler alert incoming","dont spoil it","watch together","popcorn ready","theater time"],
+  naturePhrases: ["sunrise glow","sunset burn","morning dew","evening rain","autumn leaves","winter frost","spring bloom","summer heat","ocean wave","mountain peak","desert sand","forest floor","river bank","lake shore","cloud burst","thunder storm","lightning bolt","rainbow after","northern lights","southern cross","tidal wave","solar flare","meteor shower","lunar eclipse","solar eclipse","coral reef","volcanic ash","glacier melt","hurricane eye","tornado alley","cherry blossom","willow tree","pine forest","oak woodland","bamboo grove","the mountain stands tall","clouds drift by slowly","rivers run to sea","the wind howls tonight","stars shine so bright","nature always wins eventually"],
+  motivational: ["you can do this","believe in yourself","stay focused now","keep going strong","almost there friend","you are amazing","dont give up yet","champions never quit","pain is temporary glory","embrace the challenge now","find your inner strength","the summit awaits you","every step counts now","courage under pressure shown","type faster climb higher","fingers dont fail me","keyboard warrior rises","the peak is yours","glory awaits the brave","victory is so close","show the mountain respect","conquer fear with speed","type your way up","the summit is calling","rise above all doubt","type until you triumph"]
+};
+
+function getWordPool(level) {
+  if (level <= 30) return [...WORDS_DB.tier1, ...WORDS_DB.phrasesShort, ...WORDS_DB.climbingPhrases.slice(0,15), ...WORDS_DB.motivational.slice(0,8)];
+  if (level <= 60) return [...WORDS_DB.tier2, ...WORDS_DB.phrasesMedium, ...WORDS_DB.animalPhrases.slice(0,15), ...WORDS_DB.techPhrases.slice(0,10)];
+  if (level <= 90) return [...WORDS_DB.tier3, ...WORDS_DB.climbingPhrases, ...WORDS_DB.techPhrases, ...WORDS_DB.foodPhrases.slice(0,20), ...WORDS_DB.phrasesLong.slice(0,8)];
+  if (level <= 120) return [...WORDS_DB.tier4, ...WORDS_DB.phrasesLong, ...WORDS_DB.sportsPhrases, ...WORDS_DB.sciencePhrases, ...WORDS_DB.moviePhrases];
+  return [...WORDS_DB.tier5, ...WORDS_DB.phrasesLong, ...WORDS_DB.motivational, ...WORDS_DB.climbingPhrases, ...WORDS_DB.moviePhrases, ...WORDS_DB.sciencePhrases, ...WORDS_DB.naturePhrases];
+}
+
+function getRandomWord(level) {
+  const pool = getWordPool(level);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+// ============================================================
+// SPRITES (SVG inline)
+// Licensed under GNU General Public License v3 (GPL-3.0)
+// ============================================================
+
+const SPRITE_CLIMBER_GEAR = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 120"><defs><linearGradient id="cg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e85d04"/><stop offset="100%" stop-color="#d62828"/></linearGradient><linearGradient id="cs1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f4a261"/><stop offset="100%" stop-color="#e76f51"/></linearGradient></defs><ellipse cx="40" cy="18" rx="16" ry="14" fill="#1b2845"/><path d="M24,18 Q24,8 40,6 Q56,8 56,18" fill="#2a4a7f"/><path d="M27,20 Q40,25 53,20 L53,22 Q40,28 27,22Z" fill="#5a9fd4" opacity=".7"/><circle cx="40" cy="10" r="3" fill="#f9c74f"/><circle cx="40" cy="10" r="1.5" fill="#fff"/><ellipse cx="40" cy="28" rx="11" ry="13" fill="url(#cs1)"/><circle cx="35" cy="26" r="2.5" fill="#fff"/><circle cx="45" cy="26" r="2.5" fill="#fff"/><circle cx="35.5" cy="27" r="1.2" fill="#1b2845"/><circle cx="45.5" cy="27" r="1.2" fill="#1b2845"/><path d="M36,33 Q40,36 44,33" stroke="#1b2845" stroke-width="1.2" fill="none" stroke-linecap="round"/><rect x="36" y="38" width="8" height="6" fill="url(#cs1)"/><path d="M32,44 L28,42 L30,48 L34,46" fill="#1b2845"/><path d="M48,44 L52,42 L50,48 L46,46" fill="#1b2845"/><path d="M26,44 Q24,62 28,78 L52,78 Q56,62 54,44Z" fill="url(#cg1)"/><line x1="40" y1="44" x2="40" y2="78" stroke="#1b2845" stroke-width="1.5"/><path d="M30,48 L50,68" stroke="#1b2845" stroke-width="2" fill="none"/><path d="M50,48 L30,68" stroke="#1b2845" stroke-width="2" fill="none"/><circle cx="40" cy="58" r="3" fill="#f9c74f" stroke="#1b2845" stroke-width="1"/><rect x="27" y="72" width="26" height="5" rx="2" fill="#1b2845"/><circle cx="30" cy="74.5" r="2" fill="none" stroke="#f9c74f" stroke-width="1.2"/><circle cx="36" cy="74.5" r="2" fill="none" stroke="#f9c74f" stroke-width="1.2"/><circle cx="50" cy="74.5" r="2" fill="none" stroke="#f9c74f" stroke-width="1.2"/><path d="M44,76 L43,82 Q43,85 46,85 Q49,85 49,82 L48,76" fill="none" stroke="#c0c0c0" stroke-width="1.5"/><path d="M26,48 Q14,40 12,28" stroke="url(#cg1)" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="11" cy="26" r="5" fill="#1b2845"/><path d="M54,50 Q62,55 64,68" stroke="url(#cg1)" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="64" cy="70" r="5" fill="#1b2845"/><path d="M33,78 Q30,92 28,105" stroke="#2a2a2a" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M47,78 Q50,92 52,105" stroke="#2a2a2a" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="27" cy="108" rx="7" ry="4" fill="#1b2845"/><ellipse cx="53" cy="108" rx="7" ry="4" fill="#1b2845"/><line x1="21" y1="110" x2="21" y2="114" stroke="#c0c0c0" stroke-width="1.5"/><line x1="24" y1="110" x2="24" y2="114" stroke="#c0c0c0" stroke-width="1.5"/><line x1="27" y1="110" x2="27" y2="114" stroke="#c0c0c0" stroke-width="1.5"/><line x1="47" y1="110" x2="47" y2="114" stroke="#c0c0c0" stroke-width="1.5"/><line x1="50" y1="110" x2="50" y2="114" stroke="#c0c0c0" stroke-width="1.5"/><line x1="53" y1="110" x2="53" y2="114" stroke="#c0c0c0" stroke-width="1.5"/><rect x="50" y="46" width="14" height="24" rx="4" fill="#2a4a7f"/><rect x="52" y="48" width="10" height="8" rx="2" fill="#1b4971" stroke="#f9c74f" stroke-width=".8"/><ellipse cx="22" cy="80" rx="5" ry="4" fill="#f9c74f"/><rect x="17" y="76" width="10" height="4" rx="1" fill="#e8c842"/></svg>`;
+
+const SPRITE_CLIMBER_FREESOLO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 120"><defs><linearGradient id="fg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#06d6a0"/><stop offset="100%" stop-color="#118ab2"/></linearGradient><linearGradient id="fs1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f4a261"/><stop offset="100%" stop-color="#e76f51"/></linearGradient></defs><ellipse cx="40" cy="20" rx="13" ry="12" fill="url(#fs1)"/><path d="M27,16 Q22,8 28,4 Q32,2 33,10" fill="#2d1b00"/><path d="M40,8 Q38,2 42,1 Q46,3 44,12" fill="#2d1b00"/><path d="M53,16 Q58,8 52,4 Q48,2 47,10" fill="#2d1b00"/><rect x="26" y="18" width="28" height="4" rx="2" fill="#ff6b6b"/><ellipse cx="40" cy="30" rx="12" ry="13" fill="url(#fs1)"/><circle cx="35" cy="28" r="2.8" fill="#fff"/><circle cx="45" cy="28" r="2.8" fill="#fff"/><circle cx="35.5" cy="28.5" r="1.4" fill="#1a1a2e"/><circle cx="45.5" cy="28.5" r="1.4" fill="#1a1a2e"/><path d="M32,25 L37,24" stroke="#2d1b00" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M48,24 L43,25" stroke="#2d1b00" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M36,34 Q40,38 44,34" stroke="#1a1a2e" stroke-width="1.2" fill="none" stroke-linecap="round"/><rect x="36" y="40" width="8" height="6" fill="url(#fs1)"/><path d="M27,46 Q25,64 29,80 L51,80 Q55,64 53,46Z" fill="url(#fg1)"/><path d="M33,46 Q40,42 47,46" fill="none" stroke="#04c088" stroke-width="2"/><path d="M27,50 Q15,38 10,24" stroke="url(#fs1)" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="9" cy="22" r="5" fill="url(#fs1)"/><line x1="6" y1="18" x2="5" y2="14" stroke="url(#fs1)" stroke-width="2.5" stroke-linecap="round"/><line x1="8" y1="17" x2="7.5" y2="13" stroke="url(#fs1)" stroke-width="2.5" stroke-linecap="round"/><line x1="10" y1="17" x2="10" y2="12.5" stroke="url(#fs1)" stroke-width="2.5" stroke-linecap="round"/><line x1="12" y1="18" x2="12.5" y2="13.5" stroke="url(#fs1)" stroke-width="2.5" stroke-linecap="round"/><path d="M53,52 Q64,58 66,70" stroke="url(#fs1)" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="66" cy="72" r="5" fill="url(#fs1)"/><path d="M29,80 L27,100 L37,100 L40,88 L43,100 L53,100 L51,80Z" fill="#2d1b00"/><path d="M32,100 Q30,108 29,115" stroke="#2d1b00" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M47,100 Q50,106 53,112" stroke="#2d1b00" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="28" cy="117" rx="6" ry="3.5" fill="#e63946"/><path d="M23,116 L33,116" stroke="#fff" stroke-width=".8"/><ellipse cx="54" cy="114" rx="6" ry="3.5" fill="#e63946"/><path d="M49,113 L59,113" stroke="#fff" stroke-width=".8"/><ellipse cx="24" cy="82" rx="4" ry="3" fill="#f9c74f"/><rect x="20" y="79" width="8" height="3" rx="1" fill="#e8c842"/><ellipse cx="33" cy="35" rx="1" ry="1.5" fill="#74b9ff" opacity=".7"/><ellipse cx="48" cy="33" rx=".8" ry="1.2" fill="#74b9fd" opacity=".6"/></svg>`;
+
+const SPRITE_MOUNTAIN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f3460"/><stop offset="40%" stop-color="#1a5276"/><stop offset="100%" stop-color="#2e86c1"/></linearGradient><linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a4e69"/><stop offset="50%" stop-color="#3d3d5c"/><stop offset="100%" stop-color="#2c2c54"/></linearGradient><linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5c5c8a"/><stop offset="100%" stop-color="#393954"/></linearGradient><linearGradient id="m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6e6e9c"/><stop offset="100%" stop-color="#4a4a70"/></linearGradient></defs><rect width="800" height="600" fill="url(#sk)"/><circle cx="50" cy="30" r="1" fill="#fff" opacity=".4"/><circle cx="120" cy="60" r=".8" fill="#fff" opacity=".3"/><circle cx="200" cy="25" r="1.2" fill="#fff" opacity=".5"/><circle cx="350" cy="45" r=".8" fill="#fff" opacity=".3"/><circle cx="500" cy="20" r="1" fill="#fff" opacity=".4"/><circle cx="650" cy="55" r=".9" fill="#fff" opacity=".35"/><circle cx="750" cy="30" r="1" fill="#fff" opacity=".4"/><path d="M0,350 Q100,200 200,280 Q300,180 400,250 Q500,160 600,240 Q700,200 800,300 L800,600 L0,600Z" fill="url(#m3)" opacity=".5"/><path d="M-50,400 Q50,250 150,320 Q250,220 370,310 Q420,260 500,350 Q600,280 700,340 Q750,300 850,380 L850,600 L-50,600Z" fill="url(#m2)" opacity=".7"/><path d="M150,600 Q200,450 280,380 Q320,340 370,300 Q395,270 400,200 Q405,270 430,300 Q480,340 520,380 Q600,450 650,600Z" fill="url(#m1)"/><path d="M350,350 Q355,370 348,400 Q352,430 345,460" stroke="#2c2c54" stroke-width="1.5" fill="none" opacity=".4"/><path d="M380,320 Q385,350 378,390 Q382,420 375,470" stroke="#2c2c54" stroke-width="1" fill="none" opacity=".3"/><path d="M420,340 Q415,370 422,410 Q418,440 425,480" stroke="#2c2c54" stroke-width="1.2" fill="none" opacity=".35"/><path d="M300,420 Q330,415 360,422" stroke="#3d3d5c" stroke-width="3" fill="none" opacity=".6"/><path d="M440,400 Q470,395 500,405" stroke="#3d3d5c" stroke-width="2.5" fill="none" opacity=".5"/><path d="M320,500 Q360,495 390,502" stroke="#3d3d5c" stroke-width="2" fill="none" opacity=".4"/><path d="M410,490 Q440,485 470,495" stroke="#3d3d5c" stroke-width="2" fill="none" opacity=".4"/><path d="M390,195 Q395,200 400,198 Q405,200 410,195 Q415,210 408,215 Q404,212 400,216 Q396,212 392,215 Q385,210 390,195Z" fill="#fff"/><path d="M350,300 Q360,295 375,305 Q370,310 355,308Z" fill="#e8e8f0" opacity=".7"/><path d="M425,310 Q435,305 450,315 Q445,320 430,318Z" fill="#e8e8f0" opacity=".6"/><path d="M330,380 Q338,376 348,382 Q345,387 335,385Z" fill="#e8e8f0" opacity=".5"/><path d="M452,370 Q460,366 470,375 Q467,380 457,378Z" fill="#e8e8f0" opacity=".5"/><line x1="400" y1="198" x2="400" y2="170" stroke="#c0c0c0" stroke-width="2"/><path d="M400,170 L420,175 L400,180Z" fill="#f9c74f"/><path d="M0,580 Q200,560 400,570 Q600,560 800,580 L800,600 L0,600Z" fill="#2c2c54"/></svg>`;
+
+const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 160"><defs><linearGradient id="lm" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a4e69"/><stop offset="100%" stop-color="#2c2c54"/></linearGradient><linearGradient id="lt" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f9c74f"/><stop offset="50%" stop-color="#f4a261"/><stop offset="100%" stop-color="#e76f51"/></linearGradient><linearGradient id="ld" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#06d6a0"/><stop offset="100%" stop-color="#118ab2"/></linearGradient><filter id="lg"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#f9c74f" flood-opacity=".4"/></filter></defs><g transform="translate(15,20)"><path d="M0,95 Q25,45 50,70 Q65,50 80,95Z" fill="#3d3d5c" opacity=".7"/><path d="M10,95 Q35,25 60,95Z" fill="url(#lm)"/><path d="M52,32 Q55,35 60,33 Q58,40 55,38 Q52,40 50,38 Q48,35 52,32Z" fill="#fff" opacity=".9"/><circle cx="50" cy="48" r="3" fill="#e85d04"/><line x1="50" y1="51" x2="50" y2="62" stroke="#e85d04" stroke-width="2.5"/><line x1="50" y1="55" x2="44" y2="52" stroke="#e85d04" stroke-width="2"/><line x1="50" y1="55" x2="56" y2="50" stroke="#e85d04" stroke-width="2"/><line x1="50" y1="62" x2="46" y2="72" stroke="#e85d04" stroke-width="2"/><line x1="50" y1="62" x2="54" y2="72" stroke="#e85d04" stroke-width="2"/></g><text x="120" y="72" font-family="Arial Black,Impact,sans-serif" font-size="42" font-weight="900" fill="url(#lt)" filter="url(#lg)" letter-spacing="2">TYPING</text><text x="120" y="118" font-family="Arial Black,Impact,sans-serif" font-size="54" font-weight="900" fill="url(#ld)" filter="url(#lg)" letter-spacing="4">DYNO</text><line x1="120" y1="128" x2="340" y2="128" stroke="url(#lt)" stroke-width="2" opacity=".6"/><text x="122" y="148" font-family="Courier New,monospace" font-size="13" fill="#8899aa" letter-spacing="3">TYPE. CLIMB. CONQUER.</text></svg>`;
+
+// ============================================================
+// GAME ENGINE
+// Licensed under GNU General Public License v3 (GPL-3.0)
+// ============================================================
+
+const MAX_LEVEL = 150;
+const WORDS_PER_LEVEL = 10;
+const LIVES_NORMAL = 3;
+const LB_SIZE = 20;
+
+// Achievements per level milestone
+const ACHIEVEMENTS = {
+  10: { icon: "⛰️", text: "First Steps — You've begun your ascent!" },
+  20: { icon: "🧗", text: "Getting Warmer — The mountain notices you." },
+  30: { icon: "💪", text: "Iron Fingers — Your typing is relentless." },
+  40: { icon: "🌬️", text: "Windswept — The altitude is getting to you." },
+  50: { icon: "⚡", text: "Power Surge — A plateau awaits!" },
+  60: { icon: "🎯", text: "Sharp Focus — Precision is your ally." },
+  70: { icon: "🔥", text: "On Fire — Your streak is legendary." },
+  80: { icon: "🌙", text: "Night Climber — Stars light your way." },
+  90: { icon: "❄️", text: "Frost Bitten — The cold tests your resolve." },
+  100: { icon: "🏆", text: "Century Mark — Halfway to glory!" },
+  110: { icon: "💎", text: "Diamond Hands — Unbreakable grip." },
+  120: { icon: "🌟", text: "Star Climber — You shine above the clouds." },
+  130: { icon: "⚡", text: "Lightning Speed — Nearly there!" },
+  140: { icon: "🔝", text: "Summit Approach — The peak is visible!" },
+  150: { icon: "👑", text: "SUMMIT CONQUERED — You are a legend!" }
+};
+
+// Game state
+let game = {
+  mode: 'normal',        // 'normal' or 'freesolo'
+  level: 1,
+  wordsInLevel: 0,       // 0-9 words completed in current level
+  lives: 3,
+  maxLives: 3,
+  currentWord: '',
+  totalTime: 0,          // total seconds elapsed
+  timerLimit: 0,          // seconds allowed for current word
+  timerRemaining: 0,
+  timerInterval: null,
+  totalTimeInterval: null,
+  score: 0,
+  active: false,
+  skipsRemaining: 0,
+  doubleSpeedActive: false,
+  doubleSpeedTimer: null,
+  doubleSpeedRemaining: 0,
+  paused: false,
+  wordStartTime: 0
+};
+
+// Leaderboards (stored in localStorage)
+function loadLeaderboards() {
+  try {
+    const n = localStorage.getItem('td_lb_normal');
+    const f = localStorage.getItem('td_lb_freesolo');
+    return {
+      normal: n ? JSON.parse(n) : [],
+      freesolo: f ? JSON.parse(f) : []
+    };
+  } catch(e) { return { normal: [], freesolo: [] }; }
+}
+function saveLeaderboards(lb) {
+  try {
+    localStorage.setItem('td_lb_normal', JSON.stringify(lb.normal));
+    localStorage.setItem('td_lb_freesolo', JSON.stringify(lb.freesolo));
+  } catch(e) {}
+}
+
+let leaderboards = loadLeaderboards();
+let currentLBTab = 'normal';
+let pendingResult = null; // { level, time, score, mode } for name entry
+
+// ---- Screen navigation ----
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  // Hide GPL on game screen, show on others
+  document.getElementById('gplNotice').classList.toggle('hidden', id === 'gameScreen');
+  if (id === 'leaderboardScreen') renderLeaderboard();
+}
+
+// ---- Initialize Home ----
+function initHome() {
+  document.getElementById('homeLogo').innerHTML = LOGO_SVG;
+  document.getElementById('homeMountainArt').innerHTML = SPRITE_MOUNTAIN;
+  document.getElementById('aboutLogo').innerHTML = LOGO_SVG;
+}
+
+// ---- Timer helpers ----
+function getTimerLimit(level) {
+  // Start at 8 seconds, decrease to ~2.5s at level 150
+  // Generous start, tightens progressively
+  const base = 8;
+  const minTime = 2.5;
+  const t = base - ((level - 1) / (MAX_LEVEL - 1)) * (base - minTime);
+  return Math.max(minTime, parseFloat(t.toFixed(2)));
+}
+
+function formatTime(totalSec) {
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+// ---- Start Game ----
+function startMode(mode) {
+  game.mode = mode;
+  game.level = 1;
+  game.wordsInLevel = 0;
+  game.lives = mode === 'normal' ? LIVES_NORMAL : 0;
+  game.maxLives = mode === 'normal' ? LIVES_NORMAL : 0;
+  game.totalTime = 0;
+  game.score = 0;
+  game.active = true;
+  game.skipsRemaining = 0;
+  game.doubleSpeedActive = false;
+  game.doubleSpeedRemaining = 0;
+  if (game.doubleSpeedTimer) clearInterval(game.doubleSpeedTimer);
+  game.doubleSpeedTimer = null;
+
+  showScreen('gameScreen');
+
+  // Setup viewport
+  document.getElementById('viewportMountain').innerHTML = SPRITE_MOUNTAIN;
+  const climberSVG = mode === 'normal' ? SPRITE_CLIMBER_GEAR : SPRITE_CLIMBER_FREESOLO;
+  document.getElementById('climberContainer').innerHTML = climberSVG;
+
+  // Setup mode badge
+  const mb = document.getElementById('modeBadge');
+  mb.className = 'mode-badge ' + mode;
+  mb.textContent = mode === 'normal' ? 'NORMAL' : 'FREE SOLO';
+
+  // Setup lives display
+  updateLives();
+
+  // Update HUD
+  updateHUD();
+
+  // Start total time counter
+  if (game.totalTimeInterval) clearInterval(game.totalTimeInterval);
+  game.totalTimeInterval = setInterval(() => {
+    game.totalTime++;
+    document.getElementById('hudTime').textContent = formatTime(game.totalTime);
+  }, 1000);
+
+  // Show skip indicator
+  updateSkipIndicator();
+
+  // Start first word
+  startWord();
+
+  // Focus input
+  setTimeout(() => document.getElementById('gameInput').focus(), 300);
+}
+
+// ---- Word Management ----
+function startWord() {
+  game.currentWord = getRandomWord(game.level);
+  game.timerLimit = getTimerLimit(game.level);
+  game.timerRemaining = game.timerLimit;
+  game.wordStartTime = Date.now();
+
+  renderWordDisplay();
+
+  // Reset input
+  const inp = document.getElementById('gameInput');
+  inp.value = '';
+  inp.classList.remove('error');
+  inp.focus();
+
+  // Start countdown timer
+  if (game.timerInterval) clearInterval(game.timerInterval);
+  const tickRate = 100; // 100ms ticks for smooth bar
+  const totalTicks = game.timerLimit * 1000 / tickRate;
+  let ticksElapsed = 0;
+
+  game.timerInterval = setInterval(() => {
+    ticksElapsed++;
+    game.timerRemaining = game.timerLimit - (ticksElapsed * tickRate / 1000);
+
+    if (game.timerRemaining <= 0) {
+      clearInterval(game.timerInterval);
+      game.timerInterval = null;
+      onTimeOut();
+      return;
+    }
+
+    // Update timer bar
+    const pct = (game.timerRemaining / game.timerLimit) * 100;
+    const bar = document.getElementById('timerBar');
+    bar.style.width = pct + '%';
+    bar.className = 'timer-bar';
+    if (pct < 25) bar.classList.add('danger');
+    else if (pct < 50) bar.classList.add('warning');
+
+  }, tickRate);
+}
+
+function renderWordDisplay() {
+  const container = document.getElementById('wordDisplay');
+  container.innerHTML = '';
+  for (let i = 0; i < game.currentWord.length; i++) {
+    const span = document.createElement('span');
+    span.className = 'word-char' + (game.currentWord[i] === ' ' ? ' space' : '');
+    span.textContent = game.currentWord[i] === ' ' ? '\u00A0' : game.currentWord[i];
+    if (i === 0) span.classList.add('current');
+    container.appendChild(span);
+  }
+}
+
+// ---- Input Handling ----
+document.addEventListener('DOMContentLoaded', () => {
+  initHome();
+  const inp = document.getElementById('gameInput');
+
+  inp.addEventListener('input', (e) => {
+    if (!game.active) return;
+
+    const typed = inp.value;
+    const target = game.currentWord;
+    const chars = document.querySelectorAll('.word-char');
+
+    let allCorrectSoFar = true;
+    for (let i = 0; i < chars.length; i++) {
+      chars[i].classList.remove('correct', 'incorrect', 'current');
+      if (i < typed.length) {
+        if (typed[i] === target[i]) {
+          chars[i].classList.add('correct');
+        } else {
+          chars[i].classList.add('incorrect');
+          allCorrectSoFar = false;
+        }
+      } else if (i === typed.length) {
+        chars[i].classList.add('current');
+      }
+    }
+
+    // Free Solo: instant fail on any wrong char
+    if (game.mode === 'freesolo' && typed.length > 0) {
+      let hasWrong = false;
+      for (let i = 0; i < typed.length; i++) {
+        if (typed[i] !== target[i]) { hasWrong = true; break; }
+      }
+      if (hasWrong) {
+        inp.classList.add('error');
+        triggerDeathFlash();
+        gameOver("A single wrong keystroke ended your climb.");
+        return;
+      }
+    }
+
+    // Normal mode: show error styling but allow correction
+    if (game.mode === 'normal' && !allCorrectSoFar) {
+      inp.classList.add('error');
+    } else {
+      inp.classList.remove('error');
+    }
+
+    // Check for completion
+    if (typed.length === target.length && typed === target) {
+      onWordComplete();
+    }
+  });
+
+  // Prevent paste
+  inp.addEventListener('paste', (e) => e.preventDefault());
+
+  // Name input for leaderboard
+  document.getElementById('nameInput').addEventListener('input', function(e) {
+    this.value = this.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 3).toUpperCase();
+  });
+  document.getElementById('nameInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && this.value.length === 3) submitName();
+  });
+
+  // Service worker registration
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  // Online/offline detection
+  window.addEventListener('offline', () => document.getElementById('offlineBadge').classList.add('show'));
+  window.addEventListener('online', () => document.getElementById('offlineBadge').classList.remove('show'));
+  if (!navigator.onLine) document.getElementById('offlineBadge').classList.add('show');
+});
+
+// ---- Word Complete ----
+function onWordComplete() {
+  clearInterval(game.timerInterval);
+  game.timerInterval = null;
+
+  // Score: base points + bonus for speed
+  const timeBonus = Math.max(0, game.timerRemaining / game.timerLimit);
+  game.score += Math.round(10 * game.level + timeBonus * 50);
+
+  game.wordsInLevel++;
+
+  // Animate climber
+  animateClimber();
+  updateProgress();
+
+  // Double speed: count as 2 words
+  if (game.doubleSpeedActive) {
+    game.wordsInLevel = Math.min(game.wordsInLevel + 1, WORDS_PER_LEVEL);
+  }
+
+  // Check level up
+  if (game.wordsInLevel >= WORDS_PER_LEVEL) {
+    game.level++;
+    game.wordsInLevel = 0;
+
+    if (game.level > MAX_LEVEL) {
+      // WIN!
+      gameWin();
+      return;
+    }
+
+    updateHUD();
+
+    // Show level up overlay
+    showLevelUp();
+    return;
+  }
+
+  // Next word
+  setTimeout(() => startWord(), 200);
+}
+
+// ---- Time Out ----
+function onTimeOut() {
+  document.getElementById('timerBar').style.width = '0%';
+
+  if (game.mode === 'freesolo') {
+    triggerDeathFlash();
+    gameOver("Time ran out. The mountain was unforgiving.");
+    return;
+  }
+
+  // Normal: lose a life
+  game.lives--;
+  updateLives();
+
+  if (game.lives <= 0) {
+    gameOver("You ran out of lives. The mountain defeated you.");
+    return;
+  }
+
+  // Flash input red briefly
+  const inp = document.getElementById('gameInput');
+  inp.classList.add('error');
+  setTimeout(() => {
+    inp.classList.remove('error');
+    startWord();
+  }, 400);
+}
+
+// ---- Level Up ----
+function showLevelUp() {
+  // Check if plateau (every 50 levels)
+  if (game.level % 50 === 1 && game.level > 1) {
+    // Show power-up selection instead
+    document.getElementById('powerupLevelText').textContent = `You reached Level ${game.level - 1} — a resting plateau!`;
+    document.getElementById('powerupOverlay').classList.add('active');
+    return;
+  }
+
+  const ach = ACHIEVEMENTS[game.level - 1] || { icon: "⛰️", text: `Completed Level ${game.level - 1}` };
+  document.getElementById('levelUpIcon').textContent = ach.icon;
+  document.getElementById('levelUpTitle').textContent = 'LEVEL UP!';
+  document.getElementById('levelUpSub').textContent = `You reached Level ${game.level}`;
+  document.getElementById('achievementText').textContent = ach.text;
+  document.getElementById('levelUpOverlay').classList.add('active');
+}
+
+function continueFromLevelUp() {
+  document.getElementById('levelUpOverlay').classList.remove('active');
+  document.getElementById('powerupOverlay').classList.remove('active');
+  updateHUD();
+  startWord();
+  document.getElementById('gameInput').focus();
+}
+
+// ---- Power-Ups ----
+function selectPowerup(type) {
+  if (type === 'extralife') {
+    game.lives++;
+    game.maxLives = Math.max(game.maxLives, game.lives);
+    updateLives();
+  } else if (type === 'skip') {
+    game.skipsRemaining++;
+    updateSkipIndicator();
+  } else if (type === 'doublespeed') {
+    game.doubleSpeedActive = true;
+    game.doubleSpeedRemaining = 15;
+    if (game.doubleSpeedTimer) clearInterval(game.doubleSpeedTimer);
+    game.doubleSpeedTimer = setInterval(() => {
+      game.doubleSpeedRemaining--;
+      if (game.doubleSpeedRemaining <= 0) {
+        game.doubleSpeedActive = false;
+        clearInterval(game.doubleSpeedTimer);
+        game.doubleSpeedTimer = null;
+      }
+    }, 1000);
+  }
+  continueFromLevelUp();
+}
+
+function updateSkipIndicator() {
+  const el = document.getElementById('skipIndicator');
+  if (game.skipsRemaining > 0) {
+    el.textContent = `⏭️ Skip available (${game.skipsRemaining})  — Press TAB`;
+  } else {
+    el.textContent = '';
+  }
+}
+
+// TAB to skip
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab' && game.active && game.skipsRemaining > 0) {
+    e.preventDefault();
+    game.skipsRemaining--;
+    clearInterval(game.timerInterval);
+    game.timerInterval = null;
+    updateSkipIndicator();
+    // Don't count as word, just move to next
+    setTimeout(() => startWord(), 200);
+  }
+});
+
+// ---- Climber Animation & Progress ----
+function updateProgress() {
+  const totalWords = (game.level - 1) * WORDS_PER_LEVEL + game.wordsInLevel;
+  const maxWords = MAX_LEVEL * WORDS_PER_LEVEL;
+  const pct = Math.min(100, (totalWords / maxWords) * 100);
+
+  document.getElementById('progressFill').style.height = pct + '%';
+
+  // Position climber: map pct to viewport
+  const viewport = document.getElementById('gameViewport');
+  const vHeight = viewport.clientHeight || 300;
+  // Climber starts near bottom, ends near top
+  // bottom position: from ~10% (start) to ~85% (top)
+  const bottomPct = 5 + (pct / 100) * 80;
+  document.getElementById('climberContainer').style.bottom = bottomPct + '%';
+}
+
+function animateClimber() {
+  const c = document.getElementById('climberContainer');
+  c.classList.remove('climbing');
+  void c.offsetWidth; // trigger reflow
+  c.classList.add('climbing');
+}
+
+function updateProgress2() { updateProgress(); }
+
+// ---- HUD Update ----
+function updateHUD() {
+  document.getElementById('hudLevel').textContent = game.level;
+  document.getElementById('hudScore').textContent = game.score;
+  document.getElementById('levelBadge').textContent = 'LVL ' + game.level;
+}
+
+function updateLives() {
+  const container = document.getElementById('hudLives');
+  if (game.mode === 'freesolo') {
+    container.innerHTML = '<span style="font-size:13px;color:#e63946;font-family:Share Tech Mono,monospace;letter-spacing:1px;">NO NET</span>';
+    return;
+  }
+  let html = '';
+  for (let i = 0; i < game.maxLives; i++) {
+    html += '<span class="hud-heart' + (i >= game.lives ? ' lost' : '') + '">❤️</span>';
+  }
+  container.innerHTML = html;
+}
+
+// ---- Death Flash ----
+function triggerDeathFlash() {
+  const flash = document.getElementById('deathFlash');
+  flash.classList.add('active');
+  setTimeout(() => flash.classList.remove('active'), 300);
+}
+
+// ---- Game Over ----
+function gameOver(reason) {
+  game.active = false;
+  clearInterval(game.timerInterval);
+  clearInterval(game.totalTimeInterval);
+  if (game.doubleSpeedTimer) clearInterval(game.doubleSpeedTimer);
+  game.timerInterval = null;
+  game.totalTimeInterval = null;
+
+  document.getElementById('gameInput').blur();
+
+  setTimeout(() => {
+    document.getElementById('resultIcon').textContent = game.mode === 'freesolo' ? '💀' : '😤';
+    document.getElementById('resultTitle').textContent = 'GAME OVER';
+    document.getElementById('resultTitle').className = 'result-title lose';
+    document.getElementById('resultSub').textContent = reason;
+    document.getElementById('resultLevel').textContent = game.level;
+    document.getElementById('resultTime').textContent = formatTime(game.totalTime);
+    document.getElementById('resultScore').textContent = game.score;
+
+    // Check leaderboard
+    pendingResult = { level: game.level, time: game.totalTime, score: game.score, mode: game.mode };
+    const rank = checkLeaderboardRank(pendingResult);
+    if (rank !== -1) {
+      document.getElementById('nameEntrySection').style.display = 'block';
+      document.getElementById('resultButtons').style.display = 'none';
+      document.getElementById('nameInput').value = '';
+      document.getElementById('nameInput').focus();
+    } else {
+      document.getElementById('nameEntrySection').style.display = 'none';
+      document.getElementById('resultButtons').style.display = 'flex';
+    }
+
+    document.getElementById('gameOverOverlay').classList.add('active');
+  }, 600);
+}
+
+// ---- Game Win ----
+function gameWin() {
+  game.active = false;
+  clearInterval(game.timerInterval);
+  clearInterval(game.totalTimeInterval);
+  if (game.doubleSpeedTimer) clearInterval(game.doubleSpeedTimer);
+  game.timerInterval = null;
+  game.totalTimeInterval = null;
+
+  document.getElementById('gameInput').blur();
+
+  // Confetti!
+  launchConfetti();
+
+  setTimeout(() => {
+    document.getElementById('resultIcon').textContent = '🏔️';
+    document.getElementById('resultTitle').textContent = 'SUMMIT CONQUERED!';
+    document.getElementById('resultTitle').className = 'result-title win';
+    document.getElementById('resultSub').textContent = 'You reached the peak! Legendary!';
+    document.getElementById('resultLevel').textContent = MAX_LEVEL;
+    document.getElementById('resultTime').textContent = formatTime(game.totalTime);
+    document.getElementById('resultScore').textContent = game.score;
+
+    pendingResult = { level: MAX_LEVEL, time: game.totalTime, score: game.score, mode: game.mode };
+    // Winners always go on leaderboard
+    document.getElementById('nameEntrySection').style.display = 'block';
+    document.getElementById('resultButtons').style.display = 'none';
+    document.getElementById('nameInput').value = '';
+    document.getElementById('nameInput').focus();
+
+    document.getElementById('gameOverOverlay').classList.add('active');
+  }, 800);
+}
+
+// ---- Confetti ----
+function launchConfetti() {
+  const colors = ['#f9c74f','#06d6a0','#e76f51','#118ab2','#9b5de5','#fff'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.top = '-20px';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.width = (6 + Math.random() * 8) + 'px';
+      piece.style.height = (6 + Math.random() * 8) + 'px';
+      piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      piece.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+      document.body.appendChild(piece);
+
+      const duration = 2000 + Math.random() * 2000;
+      const endY = window.innerHeight + 100;
+      piece.animate([
+        { top: '-20px', transform: 'rotate(0deg) translateX(0px)', opacity: 1 },
+        { top: endY + 'px', transform: 'rotate(' + (360 + Math.random() * 720) + 'deg) translateX(' + (Math.random() * 200 - 100) + 'px)', opacity: 0.8 }
+      ], { duration, easing: 'cubic-bezier(0.25,0.46,0.45,0.94)' }).onfinish = () => piece.remove();
+    }, i * 40);
+  }
+}
+
+// ---- Leaderboard Logic ----
+function checkLeaderboardRank(result) {
+  const lb = leaderboards[result.mode];
+  // Rank by: level DESC, then time ASC
+  let rank = 0;
+  for (let i = 0; i < lb.length; i++) {
+    if (result.level > lb[i].level || (result.level === lb[i].level && result.time < lb[i].time)) {
+      break;
+    }
+    rank++;
+  }
+  if (rank < LB_SIZE) return rank;
+  return -1; // no room
+}
+
+function submitName() {
+  const name = document.getElementById('nameInput').value.trim().toUpperCase();
+  if (name.length !== 3) return;
+  if (!pendingResult) return;
+
+  const entry = {
+    name: name,
+    level: pendingResult.level,
+    time: pendingResult.time,
+    score: pendingResult.score
+  };
+
+  const lb = leaderboards[pendingResult.mode];
+  // Insert at correct position
+  let insertIdx = lb.length;
+  for (let i = 0; i < lb.length; i++) {
+    if (entry.level > lb[i].level || (entry.level === lb[i].level && entry.time < lb[i].time)) {
+      insertIdx = i;
+      break;
+    }
+  }
+  lb.splice(insertIdx, 0, entry);
+  // Trim to LB_SIZE
+  while (lb.length > LB_SIZE) lb.pop();
+
+  leaderboards[pendingResult.mode] = lb;
+  saveLeaderboards(leaderboards);
+
+  document.getElementById('nameEntrySection').style.display = 'none';
+  document.getElementById('resultButtons').style.display = 'flex';
+  pendingResult = null;
+}
+
+function renderLeaderboard() {
+  const lb = leaderboards[currentLBTab];
+  const tbody = document.getElementById('lbBody');
+  tbody.innerHTML = '';
+
+  // Update tab active state
+  document.querySelectorAll('.lb-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.lb-tab[onclick*="${currentLBTab}"]`).classList.add('active');
+
+  if (lb.length === 0) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="4" style="text-align:center;color:var(--text-muted);padding:30px;font-size:14px;font-family:'Share Tech Mono',monospace;">No records yet. Be the first to climb!</td>`;
+    tbody.appendChild(tr);
+    return;
+  }
+
+  lb.forEach((entry, i) => {
+    const tr = document.createElement('tr');
+    tr.className = 'lb-row';
+    let rankClass = '';
+    if (i === 0) rankClass = 'rank-1';
+    else if (i === 1) rankClass = 'rank-2';
+    else if (i === 2) rankClass = 'rank-3';
+
+    const medals = ['🥇','🥈','🥉'];
+    const rankDisplay = i < 3 ? medals[i] : (i + 1);
+
+    tr.innerHTML = `
+      <td class="${rankClass}">${rankDisplay}</td>
+      <td><span class="lb-name">${entry.name}</span></td>
+      <td style="color:var(--accent-gold);font-family:'Orbitron',sans-serif;font-weight:700;">${entry.level}</td>
+      <td>${formatTime(entry.time)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function switchLBTab(tab) {
+  currentLBTab = tab;
+  renderLeaderboard();
+}
+
+function restartGame() {
+  document.getElementById('gameOverOverlay').classList.remove('active');
+  startMode(game.mode);
+}
+
+function goHome() {
+  document.getElementById('gameOverOverlay').classList.remove('active');
+  showScreen('homeScreen');
+}
+
+// ---- Initial setup ----
+updateProgress();
+
+// Mobile: prevent zoom on double-tap on input
+document.getElementById('gameInput').addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  document.getElementById('gameInput').focus();
+}, { passive: false });
+</script>
+</body>
+</html>
