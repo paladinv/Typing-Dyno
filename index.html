@@ -1367,6 +1367,28 @@ const SPRITE_CLIMBER_FREESOLO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox
 
 const SPRITE_MOUNTAIN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f3460"/><stop offset="40%" stop-color="#1a5276"/><stop offset="100%" stop-color="#2e86c1"/></linearGradient><linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a4e69"/><stop offset="50%" stop-color="#3d3d5c"/><stop offset="100%" stop-color="#2c2c54"/></linearGradient><linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5c5c8a"/><stop offset="100%" stop-color="#393954"/></linearGradient><linearGradient id="m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6e6e9c"/><stop offset="100%" stop-color="#4a4a70"/></linearGradient></defs><rect width="800" height="600" fill="url(#sk)"/><circle cx="50" cy="30" r="1" fill="#fff" opacity=".4"/><circle cx="120" cy="60" r=".8" fill="#fff" opacity=".3"/><circle cx="200" cy="25" r="1.2" fill="#fff" opacity=".5"/><circle cx="350" cy="45" r=".8" fill="#fff" opacity=".3"/><circle cx="500" cy="20" r="1" fill="#fff" opacity=".4"/><circle cx="650" cy="55" r=".9" fill="#fff" opacity=".35"/><circle cx="750" cy="30" r="1" fill="#fff" opacity=".4"/><path d="M0,350 Q100,200 200,280 Q300,180 400,250 Q500,160 600,240 Q700,200 800,300 L800,600 L0,600Z" fill="url(#m3)" opacity=".5"/><path d="M-50,400 Q50,250 150,320 Q250,220 370,310 Q420,260 500,350 Q600,280 700,340 Q750,300 850,380 L850,600 L-50,600Z" fill="url(#m2)" opacity=".7"/><path d="M150,600 Q200,450 280,380 Q320,340 370,300 Q395,270 400,200 Q405,270 430,300 Q480,340 520,380 Q600,450 650,600Z" fill="url(#m1)"/><path d="M350,350 Q355,370 348,400 Q352,430 345,460" stroke="#2c2c54" stroke-width="1.5" fill="none" opacity=".4"/><path d="M380,320 Q385,350 378,390 Q382,420 375,470" stroke="#2c2c54" stroke-width="1" fill="none" opacity=".3"/><path d="M420,340 Q415,370 422,410 Q418,440 425,480" stroke="#2c2c54" stroke-width="1.2" fill="none" opacity=".35"/><path d="M300,420 Q330,415 360,422" stroke="#3d3d5c" stroke-width="3" fill="none" opacity=".6"/><path d="M440,400 Q470,395 500,405" stroke="#3d3d5c" stroke-width="2.5" fill="none" opacity=".5"/><path d="M320,500 Q360,495 390,502" stroke="#3d3d5c" stroke-width="2" fill="none" opacity=".4"/><path d="M410,490 Q440,485 470,495" stroke="#3d3d5c" stroke-width="2" fill="none" opacity=".4"/><path d="M390,195 Q395,200 400,198 Q405,200 410,195 Q415,210 408,215 Q404,212 400,216 Q396,212 392,215 Q385,210 390,195Z" fill="#fff"/><path d="M350,300 Q360,295 375,305 Q370,310 355,308Z" fill="#e8e8f0" opacity=".7"/><path d="M425,310 Q435,305 450,315 Q445,320 430,318Z" fill="#e8e8f0" opacity=".6"/><path d="M330,380 Q338,376 348,382 Q345,387 335,385Z" fill="#e8e8f0" opacity=".5"/><path d="M452,370 Q460,366 470,375 Q467,380 457,378Z" fill="#e8e8f0" opacity=".5"/><line x1="400" y1="198" x2="400" y2="170" stroke="#c0c0c0" stroke-width="2"/><path d="M400,170 L420,175 L400,180Z" fill="#f9c74f"/><path d="M0,580 Q200,560 400,570 Q600,560 800,580 L800,600 L0,600Z" fill="#2c2c54"/></svg>`;
 
+const SPRITE_CLOUDS = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" preserveAspectRatio="none"><g fill="#ffffff" opacity="0.8"><ellipse cx="90" cy="90" rx="70" ry="28"/><ellipse cx="150" cy="90" rx="60" ry="24"/><ellipse cx="220" cy="95" rx="75" ry="30"/><ellipse cx="330" cy="80" rx="80" ry="32"/><ellipse cx="410" cy="90" rx="70" ry="28"/><ellipse cx="520" cy="85" rx="85" ry="34"/><ellipse cx="610" cy="95" rx="70" ry="28"/><ellipse cx="720" cy="88" rx="75" ry="30"/></g><g fill="#ffffff" opacity="0.55"><ellipse cx="40" cy="140" rx="60" ry="24"/><ellipse cx="120" cy="140" rx="70" ry="28"/><ellipse cx="220" cy="150" rx="80" ry="30"/><ellipse cx="360" cy="135" rx="70" ry="28"/><ellipse cx="470" cy="145" rx="90" ry="34"/><ellipse cx="620" cy="138" rx="70" ry="28"/><ellipse cx="740" cy="150" rx="60" ry="24"/></g></svg>`;
+
+const SPRITE_MOUNTAIN_IDS = ['sk', 'm1', 'm2', 'm3'];
+const LOGO_IDS = ['lm', 'lt', 'ld', 'lg'];
+
+function withSpritePrefix(sprite, prefix, ids) {
+  let output = sprite;
+  ids.forEach((id) => {
+    output = output.replaceAll(`id="${id}"`, `id="${prefix}-${id}"`);
+    output = output.replaceAll(`url(#${id})`, `url(#${prefix}-${id})`);
+  });
+  return output;
+}
+
+function mountainSprite(prefix) {
+  return withSpritePrefix(SPRITE_MOUNTAIN, prefix, SPRITE_MOUNTAIN_IDS);
+}
+
+function logoSprite(prefix) {
+  return withSpritePrefix(LOGO_SVG, prefix, LOGO_IDS);
+}
+
 const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 160"><defs><linearGradient id="lm" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a4e69"/><stop offset="100%" stop-color="#2c2c54"/></linearGradient><linearGradient id="lt" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f9c74f"/><stop offset="50%" stop-color="#f4a261"/><stop offset="100%" stop-color="#e76f51"/></linearGradient><linearGradient id="ld" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#06d6a0"/><stop offset="100%" stop-color="#118ab2"/></linearGradient><filter id="lg"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#f9c74f" flood-opacity=".4"/></filter></defs><g transform="translate(15,20)"><path d="M0,95 Q25,45 50,70 Q65,50 80,95Z" fill="#3d3d5c" opacity=".7"/><path d="M10,95 Q35,25 60,95Z" fill="url(#lm)"/><path d="M52,32 Q55,35 60,33 Q58,40 55,38 Q52,40 50,38 Q48,35 52,32Z" fill="#fff" opacity=".9"/><circle cx="50" cy="48" r="3" fill="#e85d04"/><line x1="50" y1="51" x2="50" y2="62" stroke="#e85d04" stroke-width="2.5"/><line x1="50" y1="55" x2="44" y2="52" stroke="#e85d04" stroke-width="2"/><line x1="50" y1="55" x2="56" y2="50" stroke="#e85d04" stroke-width="2"/><line x1="50" y1="62" x2="46" y2="72" stroke="#e85d04" stroke-width="2"/><line x1="50" y1="62" x2="54" y2="72" stroke="#e85d04" stroke-width="2"/></g><text x="120" y="72" font-family="Arial Black,Impact,sans-serif" font-size="42" font-weight="900" fill="url(#lt)" filter="url(#lg)" letter-spacing="2">TYPING</text><text x="120" y="118" font-family="Arial Black,Impact,sans-serif" font-size="54" font-weight="900" fill="url(#ld)" filter="url(#lg)" letter-spacing="4">DYNO</text><line x1="120" y1="128" x2="340" y2="128" stroke="url(#lt)" stroke-width="2" opacity=".6"/><text x="122" y="148" font-family="Courier New,monospace" font-size="13" fill="#8899aa" letter-spacing="3">TYPE. CLIMB. CONQUER.</text></svg>`;
 
 // ============================================================
@@ -1454,9 +1476,9 @@ function showScreen(id) {
 
 // ---- Initialize Home ----
 function initHome() {
-  document.getElementById('homeLogo').innerHTML = LOGO_SVG;
-  document.getElementById('homeMountainArt').innerHTML = SPRITE_MOUNTAIN;
-  document.getElementById('aboutLogo').innerHTML = LOGO_SVG;
+  document.getElementById('homeLogo').innerHTML = logoSprite('home-logo');
+  document.getElementById('homeMountainArt').innerHTML = mountainSprite('home-mountain');
+  document.getElementById('aboutLogo').innerHTML = logoSprite('about-logo');
 }
 
 // ---- Timer helpers ----
@@ -1495,7 +1517,9 @@ function startMode(mode) {
   showScreen('gameScreen');
 
   // Setup viewport
-  document.getElementById('viewportMountain').innerHTML = SPRITE_MOUNTAIN;
+  document.getElementById('viewportMountain').innerHTML = mountainSprite('game-mountain');
+  document.getElementById('cloudLayer1').innerHTML = SPRITE_CLOUDS;
+  document.getElementById('cloudLayer2').innerHTML = SPRITE_CLOUDS;
   const climberSVG = mode === 'normal' ? SPRITE_CLIMBER_GEAR : SPRITE_CLIMBER_FREESOLO;
   document.getElementById('climberContainer').innerHTML = climberSVG;
 
