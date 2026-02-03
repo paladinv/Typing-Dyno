@@ -2,14 +2,15 @@
 // Licensed under GNU GPL v3.0
 
 const CACHE_NAME = 'typing-dyno-v2.0.0';
+const SCOPE = self.registration.scope;
 const urlsToCache = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon.svg',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/icon-apple.png'
+  new URL('./', SCOPE).toString(),
+  new URL('index.html', SCOPE).toString(),
+  new URL('manifest.json', SCOPE).toString(),
+  new URL('icon.svg', SCOPE).toString(),
+  new URL('icon-192.png', SCOPE).toString(),
+  new URL('icon-512.png', SCOPE).toString(),
+  new URL('icon-apple.png', SCOPE).toString()
 ];
 
 // Install event - cache resources
@@ -68,7 +69,7 @@ self.addEventListener('fetch', event => {
           return response;
         }).catch(() => {
           // If both cache and network fail, return offline page if available
-          return caches.match('/index.html');
+          return caches.match(new URL('index.html', self.registration.scope).toString());
         });
       })
   );

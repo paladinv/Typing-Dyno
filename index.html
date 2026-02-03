@@ -250,6 +250,27 @@ html, body {
   font-family: 'Share Tech Mono', monospace;
   font-size: 13px;
 }
+.hud-item.hud-pause {
+  margin-left: auto;
+}
+.pause-btn {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--text-secondary);
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.pause-btn:hover, .pause-btn:active {
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+  transform: translateY(-1px);
+}
 .hud-label { color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }
 .hud-value { color: var(--accent-gold); font-weight: 700; font-size: 15px; }
 .hud-icon { font-size: 16px; }
@@ -1075,14 +1096,17 @@ html, body {
           <div class="hud-value" id="hudScore">0</div>
         </div>
       </div>
-      <div class="hud-item" id="hudLivesContainer">
-        <div class="hud-lives" id="hudLives">
-          <span class="hud-heart">❤️</span>
-          <span class="hud-heart">❤️</span>
-          <span class="hud-heart">❤️</span>
-        </div>
+    <div class="hud-item" id="hudLivesContainer">
+      <div class="hud-lives" id="hudLives">
+        <span class="hud-heart">❤️</span>
+        <span class="hud-heart">❤️</span>
+        <span class="hud-heart">❤️</span>
       </div>
     </div>
+    <div class="hud-item hud-pause">
+      <button class="pause-btn" id="pauseBtn" onclick="togglePause()">⏸ Pause</button>
+    </div>
+  </div>
 
     <!-- Mountain Viewport -->
     <div class="game-viewport" id="gameViewport">
@@ -1236,6 +1260,16 @@ html, body {
         <div class="pu-desc">Level up 2x for 15 seconds</div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Pause Overlay -->
+<div class="overlay" id="pauseOverlay">
+  <div class="level-up-card">
+    <div class="level-up-icon">⏸️</div>
+    <div class="level-up-title" style="color: var(--accent-gold);">PAUSED</div>
+    <div class="level-up-sub">Take a breather, then continue your climb.</div>
+    <button class="btn-continue" onclick="resumeGame(true)">Resume →</button>
   </div>
 </div>
 
@@ -1454,6 +1488,7 @@ function startMode(mode) {
   game.skipsRemaining = 0;
   game.doubleSpeedActive = false;
   game.doubleSpeedRemaining = 0;
+  game.paused = false;
   if (game.doubleSpeedTimer) clearInterval(game.doubleSpeedTimer);
   game.doubleSpeedTimer = null;
 
@@ -1474,6 +1509,7 @@ function startMode(mode) {
 
   // Update HUD
   updateHUD();
+  updatePauseButton();
 
   // Start total time counter
   if (game.totalTimeInterval) clearInterval(game.totalTimeInterval);
@@ -1500,6 +1536,7 @@ function startWord() {
   game.wordStartTime = Date.now();
 
   renderWordDisplay();
+  resetTimerBar();
 
   // Reset input
   const inp = document.getElementById('gameInput');
@@ -1507,15 +1544,36 @@ function startWord() {
   inp.classList.remove('error');
   inp.focus();
 
-  // Start countdown timer
+  startTimer(game.timerLimit);
+}
+
+function renderWordDisplay() {
+  const container = document.getElementById('wordDisplay');
+  container.innerHTML = '';
+  for (let i = 0; i < game.currentWord.length; i++) {
+    const span = document.createElement('span');
+    span.className = 'word-char' + (game.currentWord[i] === ' ' ? ' space' : '');
+    span.textContent = game.currentWord[i] === ' ' ? '\u00A0' : game.currentWord[i];
+    if (i === 0) span.classList.add('current');
+    container.appendChild(span);
+  }
+}
+
+function resetTimerBar() {
+  const bar = document.getElementById('timerBar');
+  bar.style.width = '100%';
+  bar.className = 'timer-bar';
+}
+
+function startTimer(seconds) {
   if (game.timerInterval) clearInterval(game.timerInterval);
   const tickRate = 100; // 100ms ticks for smooth bar
-  const totalTicks = game.timerLimit * 1000 / tickRate;
   let ticksElapsed = 0;
+  game.timerRemaining = seconds;
 
   game.timerInterval = setInterval(() => {
     ticksElapsed++;
-    game.timerRemaining = game.timerLimit - (ticksElapsed * tickRate / 1000);
+    game.timerRemaining = seconds - (ticksElapsed * tickRate / 1000);
 
     if (game.timerRemaining <= 0) {
       clearInterval(game.timerInterval);
@@ -1531,20 +1589,15 @@ function startWord() {
     bar.className = 'timer-bar';
     if (pct < 25) bar.classList.add('danger');
     else if (pct < 50) bar.classList.add('warning');
-
   }, tickRate);
 }
 
-function renderWordDisplay() {
-  const container = document.getElementById('wordDisplay');
-  container.innerHTML = '';
-  for (let i = 0; i < game.currentWord.length; i++) {
-    const span = document.createElement('span');
-    span.className = 'word-char' + (game.currentWord[i] === ' ' ? ' space' : '');
-    span.textContent = game.currentWord[i] === ' ' ? '\u00A0' : game.currentWord[i];
-    if (i === 0) span.classList.add('current');
-    container.appendChild(span);
-  }
+function isOverlayActive() {
+  return document.querySelector('.overlay.active') !== null;
+}
+
+function isInputBlocked() {
+  return game.paused || isOverlayActive();
 }
 
 // ---- Input Handling ----
@@ -1553,7 +1606,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const inp = document.getElementById('gameInput');
 
   inp.addEventListener('input', (e) => {
-    if (!game.active) return;
+    if (!game.active || isInputBlocked()) return;
 
     const typed = inp.value;
     const target = game.currentWord;
@@ -1755,7 +1808,7 @@ function updateSkipIndicator() {
 
 // TAB to skip
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Tab' && game.active && game.skipsRemaining > 0) {
+  if (e.key === 'Tab' && game.active && game.skipsRemaining > 0 && !isInputBlocked()) {
     e.preventDefault();
     game.skipsRemaining--;
     clearInterval(game.timerInterval);
@@ -1797,6 +1850,53 @@ function updateHUD() {
   document.getElementById('hudLevel').textContent = game.level;
   document.getElementById('hudScore').textContent = game.score;
   document.getElementById('levelBadge').textContent = 'LVL ' + game.level;
+}
+
+function updatePauseButton() {
+  const btn = document.getElementById('pauseBtn');
+  if (!btn) return;
+  btn.textContent = game.paused ? '▶ Resume' : '⏸ Pause';
+}
+
+function pauseGame(showOverlay) {
+  if (!game.active || game.paused) return;
+  game.paused = true;
+  clearInterval(game.timerInterval);
+  clearInterval(game.totalTimeInterval);
+  game.timerInterval = null;
+  game.totalTimeInterval = null;
+  const inp = document.getElementById('gameInput');
+  inp.disabled = true;
+  if (showOverlay) document.getElementById('pauseOverlay').classList.add('active');
+  updatePauseButton();
+}
+
+function resumeGame(fromOverlay) {
+  if (!game.paused) return;
+  game.paused = false;
+  const inp = document.getElementById('gameInput');
+  inp.disabled = false;
+  if (fromOverlay) document.getElementById('pauseOverlay').classList.remove('active');
+  updatePauseButton();
+
+  if (game.active) {
+    if (game.totalTimeInterval) clearInterval(game.totalTimeInterval);
+    game.totalTimeInterval = setInterval(() => {
+      game.totalTime++;
+      document.getElementById('hudTime').textContent = formatTime(game.totalTime);
+    }, 1000);
+    if (game.timerRemaining > 0 && game.currentWord) {
+      startTimer(game.timerRemaining);
+    }
+  }
+  inp.focus();
+}
+
+function togglePause() {
+  if (!game.active) return;
+  if (!game.paused && isOverlayActive()) return;
+  if (game.paused) resumeGame(true);
+  else pauseGame(true);
 }
 
 function updateLives() {
